@@ -1,0 +1,140 @@
+---
+import Container from './ui/Container.astro';
+import HeroArt from './HeroArt.astro';
+import Pill from './ui/Pill.astro';
+import SectionLabel from './ui/SectionLabel.astro';
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  title2?: string;
+  lede?: string;
+  ctaText?: string;
+  actionLabel?: string;
+  actionHref?: string;
+}
+
+const {
+  id = 'catch-us',
+  eyebrow = 'Catch Us',
+  title = `Let's Build `,
+  title2 = 'Something',
+  lede = 'Ask QNR to build something great together or reach out through a public channel.',
+  ctaText = 'Ready to start your next project?',
+  actionLabel = 'Free Call',
+  actionHref = '[TBD]',
+} = Astro.props;
+
+const titleId = `${id}-title`;
+const hasCallLink =
+  actionHref.trim().length > 0 && !actionHref.trim().startsWith('[TBD');
+---
+
+<section id={id} class="section" aria-labelledby={titleId}>
+  <Container>
+    <div class="layout">
+      <div class="copy">
+        <header class="section-intro">
+          <SectionLabel label={eyebrow} />
+          <h2 id={titleId} class="title-heading">{title}<span class="accent">{title2}</span></h2>
+          <p class="title-subheading">{lede}</p>
+        </header>
+        <div class="cta">
+          <p class="cta-text">{ctaText}</p>
+          <div class="section-actions">
+            {
+              hasCallLink ? (
+                <Pill href={actionHref}>{actionLabel}</Pill>
+              ) : (
+                <span class="cta-pill">{actionLabel}</span>
+              )
+            }
+          </div>
+        </div>
+      </div>
+      <div class="art">
+        <HeroArt side="left" class="piece" />
+        <HeroArt side="right" class="piece" />
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .section {
+    padding-block: 50px;
+    scroll-margin-top: 104px;
+    background: var(--color-stone-surface);
+  }
+
+  .layout {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .section-intro .title-subheading {
+    max-width: 36ch;
+  }
+
+  .cta {
+    margin-top: var(--spacing-24);
+  }
+
+  .cta-text {
+    margin: 0;
+    max-width: 28ch;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    text-wrap: pretty;
+  }
+
+  .cta .section-actions {
+    margin-top: var(--spacing-16);
+  }
+
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: var(--radius-buttons);
+    background: var(--color-ink-black);
+    color: var(--color-cream-canvas);
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    letter-spacing: -0.009em;
+  }
+
+  .art {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .art :global(.piece) {
+    width: min(42vw, 168px);
+    height: auto;
+  }
+
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 64px;
+    }
+
+    .art {
+      justify-content: flex-end;
+    }
+
+    .art :global(.piece) {
+      width: min(100%, 220px);
+    }
+  }
+</style>
