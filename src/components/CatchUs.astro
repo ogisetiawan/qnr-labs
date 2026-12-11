@@ -25,7 +25,7 @@ const {
   title2 = 'Something',
   lede = 'Ask QNR to build something great together or reach out through a public channel.',
   ctaText = 'Ready to start your next project?',
-  actionLabel = 'Free Call',
+  actionLabel = 'Start a Project',
   actionHref = '[TBD]',
   emailLabel = 'Email',
   emailHref = '[TBD]',
@@ -51,13 +51,13 @@ const hasEmailLink =
           <p class="cta-text">{ctaText}</p>
           <div class="section-actions">
             <Pill href={hasCallLink ? actionHref : undefined}>
-              {actionLabel}
               <SiteIcon name="phone" size={16} tone="on-dark" />
+              {actionLabel}
             </Pill>
-            <Pill href={hasEmailLink ? emailHref : undefined} variant="sand">
+            <!-- <Pill href={hasEmailLink ? emailHref : undefined} variant="sand">
               {emailLabel}
               <SiteIcon name="mail" size={16} />
-            </Pill>
+            </Pill> -->
           </div>
         </div>
       </div>
@@ -95,11 +95,12 @@ const hasEmailLink =
     max-width: 28ch;
     color: var(--color-ink-black);
     font-family: var(--font-inter);
-    font-size: var(--text-body);
+    font-size: large;
     font-weight: var(--font-weight-medium);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
     text-wrap: pretty;
+    text-decoration: underline;
   }
 
   .cta .section-actions {

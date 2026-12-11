@@ -11,17 +11,14 @@ interface Props {
   primaryHref?: string;
   primaryLabel?: string;
   secondaryHref?: string;
-  secondaryLabel?: string;
 }
 
 const {
   title,
   eyebrow = 'Digital Labs Studio',
   lede,
-  primaryHref = '#labs',
+  primaryHref = '/labs',
   primaryLabel = 'Explore Digital Labs',
-  secondaryHref = '#product-philosophy',
-  secondaryLabel = 'Product Philosophy',
 } = Astro.props;
 
 const accent = 'Made for everyone';
@@ -43,10 +40,6 @@ const titleAfter = accentAt === -1 ? '' : title.slice(accentAt + accent.length);
       <Pill href={primaryHref}>
         {primaryLabel}
         <SiteIcon name="arrow" size={16} tone="on-dark" />
-      </Pill>
-      <Pill href={secondaryHref} variant="sand">
-        {secondaryLabel}
-        <SiteIcon name="arrow" size={16} />
       </Pill>
     </div>
   </div>
