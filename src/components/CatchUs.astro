@@ -3,6 +3,7 @@ import Container from './ui/Container.astro';
 import HeroArt from './HeroArt.astro';
 import Pill from './ui/Pill.astro';
 import SectionLabel from './ui/SectionLabel.astro';
+import SiteIcon from './ui/SiteIcon.astro';
 
 interface Props {
   id?: string;
@@ -13,6 +14,8 @@ interface Props {
   ctaText?: string;
   actionLabel?: string;
   actionHref?: string;
+  emailLabel?: string;
+  emailHref?: string;
 }
 
 const {
@@ -24,11 +27,15 @@ const {
   ctaText = 'Ready to start your next project?',
   actionLabel = 'Free Call',
   actionHref = '[TBD]',
+  emailLabel = 'Email',
+  emailHref = '[TBD]',
 } = Astro.props;
 
 const titleId = `${id}-title`;
 const hasCallLink =
   actionHref.trim().length > 0 && !actionHref.trim().startsWith('[TBD');
+const hasEmailLink =
+  emailHref.trim().length > 0 && !emailHref.trim().startsWith('[TBD');
 ---
 
 <section id={id} class="section" aria-labelledby={titleId}>
@@ -43,13 +50,14 @@ const hasCallLink =
         <div class="cta">
           <p class="cta-text">{ctaText}</p>
           <div class="section-actions">
-            {
-              hasCallLink ? (
-                <Pill href={actionHref}>{actionLabel}</Pill>
-              ) : (
-                <span class="cta-pill">{actionLabel}</span>
-              )
-            }
+            <Pill href={hasCallLink ? actionHref : undefined}>
+              {actionLabel}
+              <SiteIcon name="phone" size={16} tone="on-dark" />
+            </Pill>
+            <Pill href={hasEmailLink ? emailHref : undefined} variant="sand">
+              {emailLabel}
+              <SiteIcon name="mail" size={16} />
+            </Pill>
           </div>
         </div>
       </div>
@@ -96,19 +104,6 @@ const hasCallLink =
 
   .cta .section-actions {
     margin-top: var(--spacing-16);
-  }
-
-  .cta-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 10px 16px;
-    border-radius: var(--radius-buttons);
-    background: var(--color-ink-black);
-    color: var(--color-cream-canvas);
-    font-size: 14px;
-    font-weight: var(--font-weight-semibold);
-    line-height: 20px;
-    letter-spacing: -0.009em;
   }
 
   .art {

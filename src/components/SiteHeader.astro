@@ -1,6 +1,7 @@
 ---
 import Container from './ui/Container.astro';
 import Pill from './ui/Pill.astro';
+import SiteIcon from './ui/SiteIcon.astro';
 
 interface NavLink {
   href: string;
@@ -39,7 +40,10 @@ const {
       }
     </nav>
     <div class="actions">
-      <Pill href={ctaHref}>{ctaLabel}</Pill>
+      <Pill href={ctaHref}>
+        {ctaLabel}
+        <SiteIcon name="catch-us" size={16} tone="on-dark" />
+      </Pill>
     </div>
   </Container>
 </header>

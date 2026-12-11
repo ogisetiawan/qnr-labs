@@ -1,6 +1,7 @@
 ---
 import Pill from './ui/Pill.astro';
 import SectionLabel from './ui/SectionLabel.astro';
+import SiteIcon from './ui/SiteIcon.astro';
 
 interface Spot {
   x: number;
@@ -66,7 +67,7 @@ const titleId = `${id}-title`;
         <div class="section-actions">
           <Pill href={href}>
             {action}
-            <span class="arrow" aria-hidden="true">→</span>
+            <SiteIcon name="arrow" size={16} tone="on-dark" />
           </Pill>
         </div>
       </header>
@@ -149,10 +150,6 @@ const titleId = `${id}-title`;
     z-index: 1;
     width: min(28rem, 72%);
     text-align: center;
-  }
-
-  .arrow {
-    margin-left: 8px;
   }
 
   @media (min-width: 720px) {

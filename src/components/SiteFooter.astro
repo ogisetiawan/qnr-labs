@@ -1,9 +1,11 @@
 ---
 import Container from './ui/Container.astro';
+import SiteIcon, { type SiteIconName } from './ui/SiteIcon.astro';
 
 interface FooterLink {
   label: string;
   href?: string;
+  icon?: SiteIconName;
 }
 
 interface Props {
@@ -14,7 +16,10 @@ interface Props {
 
 const {
   year = new Date().getFullYear(),
-  links = [{ label: 'GitHub [TBD]' }, { label: 'Email [TBD]' }],
+  links = [
+    { label: 'GitHub [TBD]', icon: 'github' },
+    { label: 'Email [TBD]', icon: 'mail' },
+  ],
   purpose = 'Building useful software, tools, and digital solutions.',
 } = Astro.props;
 ---
@@ -32,9 +37,15 @@ const {
       <div class="meta-links">
         <ul>
           {
-            links.map((link) => (
-              <li>{link.href ? <a href={link.href}>{link.label}</a> : link.label}</li>
-            ))
+            links.map((link) => {
+              const content = (
+                <>
+                  {link.icon ? <SiteIcon name={link.icon} size={16} /> : null}
+                  <span>{link.label}</span>
+                </>
+              );
+              return <li>{link.href ? <a href={link.href}>{content}</a> : content}</li>;
+            })
           }
         </ul>
       </div>
@@ -66,12 +77,9 @@ const {
 
   .purpose {
     margin: 0;
-    /* max-width: 26ch; */
     text-align: center;
     text-wrap: balance;
     font-family: var(--font-inter);
-    /* font-weight: 500; */
-    /* font-size: var(--text-subheading); */
     line-height: var(--leading-subheading);
     letter-spacing: var(--tracking-subheading);
     color: var(--color-heading-charcoal);
@@ -99,21 +107,33 @@ const {
     gap: 12px;
   }
 
-  .meta-links img {
-    display: block;
-    width: 22px;
-    height: auto;
-  }
-
   .meta ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 20`px;
+    gap: 8px 20px;
     padding: 0;
     list-style: none;
   }
 
+  .meta li,
+  .meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .meta a {
     color: inherit;
+    text-decoration: none;
+  }
+
+  .meta a:hover {
+    color: var(--color-heading-charcoal);
+  }
+
+  .meta a:focus-visible {
+    outline: 2px solid var(--color-ember-orange);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 </style>

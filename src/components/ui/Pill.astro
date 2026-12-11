@@ -2,25 +2,32 @@
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'a'> {
-  href: string;
+  href?: string;
   variant?: 'primary' | 'sand';
 }
 
 const { href, variant = 'primary', class: className, ...rest } = Astro.props;
+
+const pillClass = ['pill', variant === 'sand' && 'pill-sand', className];
 ---
 
-<a
-  href={href}
-  class:list={['pill', variant === 'sand' && 'pill-sand', className]}
-  {...rest}
->
-  <slot />
-</a>
+{
+  href ? (
+    <a href={href} class:list={pillClass} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <span class:list={pillClass} {...rest}>
+      <slot />
+    </span>
+  )
+}
 
 <style>
   .pill {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     background: var(--color-ink-black);
     color: var(--color-cream-canvas);
     text-decoration: none;

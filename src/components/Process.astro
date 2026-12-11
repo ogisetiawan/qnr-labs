@@ -20,10 +20,10 @@ interface Props {
 }
 
 const defaultSvgByStage: Record<Stage['mark'], string> = {
-  '01': '/svg/notice-capture.svg',
-  '02': '/svg/think-validate.svg',
-  '03': '/svg/define.svg',
-  '04': '/svg/create-share.svg',
+  '01': '/svg/product-philosophy/notice-capture.svg',
+  '02': '/svg/product-philosophy/think-validate.svg',
+  '03': '/svg/product-philosophy/define.svg',
+  '04': '/svg/product-philosophy/create-share.svg',
 };
 
 const {
@@ -39,28 +39,28 @@ const {
       title: 'Notice & Capture',
       description:
         'Find & make feel problems, frustrations, and things that could be better. Write down rough ideas without worrying about perfect solutions.',
-      svg: '/svg/notice-capture.svg',
+      svg: '/svg/product-philosophy/notice-capture.svg',
     },
     {
       mark: '02',
       title: 'Think & Validate',
       description:
         'Structure ideas using SMART and explore possible solutions. Evaluate feasibility, potential value, and practical limitations.',
-      svg: '/svg/think-validate.svg',
+      svg: '/svg/product-philosophy/think-validate.svg',
     },
     {
       mark: '03',
       title: 'Define',
       description:
         'Research, learn, and adapt relevant insights to the original goals. Shape the solution and prioritize essential features for the first version.',
-      svg: '/svg/define.svg',
+      svg: '/svg/product-philosophy/define.svg',
     },
     {
       mark: '04',
       title: 'Create & Share',
       description:
         'Initialize the project, develop, test, and refine the product. Publish the finished product so others can benefit from it.',
-      svg: '/svg/create-share.svg',
+      svg: '/svg/product-philosophy/create-share.svg',
     },
   ],
 } = Astro.props;
