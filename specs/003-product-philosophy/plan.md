@@ -2,7 +2,7 @@
 
 **Branch**: `003-product-philosophy` | **Date**: 2026-11-28 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/003-product-philosophy/spec.md`
+**Input**: Feature specification from `/specs/003-animations/spec.md`
 
 **Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
 
@@ -50,7 +50,7 @@ Gate passes. Phase 0 proceeds.
 ### Documentation (this feature)
 
 ```text
-specs/003-product-philosophy/
+specs/003-animations/
 ├── plan.md
 ├── research.md
 ├── data-model.md

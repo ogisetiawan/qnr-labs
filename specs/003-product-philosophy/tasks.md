@@ -5,7 +5,7 @@ description: "Task list for Product Philosophy section implementation"
 
 # Tasks: Product Philosophy Section
 
-**Input**: Design documents from `specs/003-product-philosophy/`
+**Input**: Design documents from `specs/003-animations/`
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/section-content.md](./contracts/section-content.md), [contracts/navigation.md](./contracts/navigation.md), [quickstart.md](./quickstart.md)
 
@@ -23,7 +23,7 @@ Single Astro project: `src/components/`, `src/pages/index.astro`, `src/styles/gl
 
 **Purpose**: Align implementers on contracts and frozen copy before markup changes.
 
-- [x] T001 Re-read `TASK.md`, `specs/003-product-philosophy/contracts/section-content.md`, and `contracts/navigation.md`; confirm four-stage titles/descriptions and nav rules before editing components
+- [x] T001 Re-read `TASK.md`, `specs/003-animations/contracts/section-content.md`, and `contracts/navigation.md`; confirm four-stage titles/descriptions and nav rules before editing components
 - [x] T002 [P] Confirm `src/pages/index.astro` still mounts Process after Hero and before Digital Labs; note only import/props may change later—no section-order reorder
 
 ---
@@ -97,7 +97,7 @@ Single Astro project: `src/components/`, `src/pages/index.astro`, `src/styles/gl
 **Purpose**: Isolation check and owner validation notes.
 
 - [x] T017 Confirm `src/pages/index.astro` still orders Hero → Process → Digital Labs → Services → Open Source → Contact without editing Digital Labs / Services / Open Source / Contact / Footer components
-- [x] T018 Run `specs/003-product-philosophy/quickstart.md` review checklist; record any brief/contract amendments under `specs/003-product-philosophy/contracts/` without rewriting frozen TASK stage prose
+- [x] T018 Run `specs/003-animations/quickstart.md` review checklist; record any brief/contract amendments under `specs/003-animations/contracts/` without rewriting frozen TASK stage prose
 - [ ] T019 [P] When the owner requests validation: run `pnpm exec astro check` after Astro prop/type edits
 
 ---
