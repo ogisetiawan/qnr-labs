@@ -42,7 +42,7 @@ Run these only when the **current message explicitly asks**. The owner validates
 | Development | `pnpm dev` |
 | Build | `pnpm build` |
 | Preview production build | `pnpm preview` |
-| Typecheck | `pnpm exec astro check` |
+<!-- | Typecheck | `pnpm exec astro check` | -->
 
 Do not use `npx` for Astro. TypeScript stays on 6 (`astro check` does not support TypeScript 7). Content collections: `src/content.config.ts`, `astro/zod`, `src/content/work/` (if the checklist says `src/content/config.ts`, follow section 9 of the spec and report the mismatch).
 
