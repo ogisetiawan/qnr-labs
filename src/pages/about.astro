@@ -39,6 +39,45 @@ const direction = [
   { mark: 'Next', text: 'Take on client work and collaborate with friends or external contributors.' },
   { mark: 'Later', text: 'Grow a team and turn repeatable solutions into standalone products.' },
 ];
+
+interface FaqItem {
+  question: string;
+  answer: string;
+  link?: { href: string; label: string };
+}
+
+const faq: FaqItem[] = [
+  {
+    question: 'What does QNR stand for?',
+    answer:
+      'The letters come from the name of the founder’s child. QNR has no other expansion.',
+  },
+  {
+    question: 'Is QNR Labs a company?',
+    answer:
+      'Not yet. QNR Labs is founder-led, with no team and no formal company structure. It may grow over time, but the site only describes what exists today.',
+  },
+  {
+    question: 'Who builds the projects?',
+    answer: 'The founder builds, tests, and ships every project listed on this site.',
+  },
+  {
+    question: 'Can I use the released projects?',
+    answer:
+      'Yes. Released projects are published for anyone who can benefit from them. Each project page shows its status and where to get it.',
+    link: { href: '/labs', label: 'Browse Digital Labs' },
+  },
+  {
+    question: 'Can I ask QNR to build something for me?',
+    answer:
+      'Yes. Describe the problem you want solved. QNR will look at whether a practical digital solution fits it.',
+    link: { href: '#catch-us', label: 'Get in touch' },
+  },
+  {
+    question: 'Why is there no client work on the site?',
+    answer: 'Client work is shown only when disclosure is permitted. Until then, the site lists QNR’s own releases.',
+  },
+];
 ---
 
 <SitePageLayout title="About — QNR Labs" description={description}>
@@ -156,6 +195,42 @@ const direction = [
             ))
           }
         </ol>
+      </div>
+    </Container>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="about-faq-title">
+    <Container>
+      <div class="split">
+        <header class="section-intro">
+          <SectionLabel label="FAQ" />
+          <h2 id="about-faq-title" class="title-heading">
+            Common<span class="accent"> questions.</span>
+          </h2>
+          <p class="title-subheading">Short answers about what QNR Labs is and how to work with it.</p>
+        </header>
+
+        <div class="faq card">
+          {
+            faq.map((item) => (
+              <details name="about-faq">
+                <summary>
+                  <span>{item.question}</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-answer">
+                  <p>{item.answer}</p>
+                  {item.link ? (
+                    <a href={item.link.href}>
+                      {item.link.label}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ) : null}
+                </div>
+              </details>
+            ))
+          }
+        </div>
       </div>
     </Container>
   </section>
@@ -351,6 +426,124 @@ const direction = [
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
     text-wrap: pretty;
+  }
+
+  .faq {
+    padding-block: var(--spacing-8);
+  }
+
+  .faq details + details {
+    border-top: 1px solid var(--color-stone-surface);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-20);
+    color: var(--color-ink-black);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary:hover > span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .faq-icon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .faq-icon::before,
+  .faq-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    border-radius: var(--radius-pills);
+    background: var(--color-ink-black);
+    transform: translate(-50%, -50%);
+  }
+
+  .faq-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .faq details[open] .faq-icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-12);
+    padding-bottom: var(--spacing-20);
+    padding-right: var(--spacing-48);
+  }
+
+  .faq-answer p {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    text-wrap: pretty;
+  }
+
+  .faq-answer a {
+    display: inline-flex;
+    gap: var(--spacing-8);
+    color: var(--color-ink-black);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-caption);
+    text-decoration: underline;
+    text-decoration-color: var(--color-stone-border);
+    text-underline-offset: 4px;
+  }
+
+  .faq-answer a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq details[open] .faq-answer {
+      animation: faq-rise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-icon {
+      transition: none;
+    }
+  }
+
+  @keyframes faq-rise {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   @media (min-width: 640px) {
