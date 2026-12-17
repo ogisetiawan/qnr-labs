@@ -276,6 +276,16 @@ body {
   text-wrap: pretty;
 }
 
+.sub-heading {
+  margin: 0 0 var(--spacing-16);
+  color: var(--color-gold);
+  font-family: var(--font-inter);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
 .text-content {
   font-weight: 400;
   font-size: 15px;

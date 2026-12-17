@@ -1,4 +1,5 @@
 ---
+import Badge from './ui/Badge.astro';
 import Container from './ui/Container.astro';
 import Pill from './ui/Pill.astro';
 import SectionLabel from './ui/SectionLabel.astro';
@@ -107,15 +108,9 @@ const projectTitleId = `${id}-project-title`;
               <div class="detail-foot">
                 <p class="text-caption">Metadata</p>
                 <ul class="meta-badges">
-                  <li class="badge">{categoryLabel(featured.category)}</li>
-                  <li
-                    class="badge badge-status"
-                    data-released={featured.status === 'Released' ? 'true' : 'false'}
-                  >
-                    <span class="status-dot" aria-hidden="true" />
-                    {featured.status}
-                  </li>
-                  {featured.highlight ? <li class="badge badge-quiet">{featured.highlight}</li> : null}
+                  <li><Badge>{categoryLabel(featured.category)}</Badge></li>
+                  <li><Badge status={featured.status} /></li>
+                  {featured.highlight ? <li><Badge variant="quiet">{featured.highlight}</Badge></li> : null}
                 </ul>
                 <p class="meta-line">
                   <span>Released {formatRelease(featured.date)}</span>
@@ -290,49 +285,10 @@ const projectTitleId = `${id}-project-title`;
   .meta-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-8);
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    padding: 4px 10px;
-    background: var(--surface-pure-white);
-    color: var(--color-ink-black);
-    border-radius: var(--radius-pills);
-    box-shadow: inset 0 0 0 1px var(--color-stone-border);
-    font-family: var(--font-inter);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-micro);
-  }
-
-  .badge-quiet {
-    background: var(--surface-sand);
-    box-shadow: none;
-    color: var(--color-muted-gray);
-  }
-
-  .badge-status[data-released='true'] {
-    background: color-mix(in srgb, var(--color-grass-green) 14%, var(--surface-pure-white));
-    box-shadow: none;
-    color: color-mix(in srgb, var(--color-grass-green) 42%, var(--color-ink-black));
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-pills);
-    background: var(--color-muted-gray);
-  }
-
-  .badge-status[data-released='true'] .status-dot {
-    background: var(--color-grass-green);
   }
 
   .meta-line {

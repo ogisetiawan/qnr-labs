@@ -1,0 +1,68 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { LabStatus } from '../../data/labs';
+
+interface Props extends HTMLAttributes<'span'> {
+  variant?: 'default' | 'quiet';
+  status?: LabStatus;
+}
+
+const { variant = 'default', status, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['badge', className]} data-variant={variant} data-status={status} {...rest}>
+  <slot>{status}</slot>
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: var(--spacing-8);
+    max-width: 100%;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-badges);
+    background: var(--surface-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-micro);
+    letter-spacing: var(--tracking-micro);
+    overflow-wrap: anywhere;
+  }
+
+  .badge[data-variant='quiet'],
+  .badge[data-status] {
+    background: var(--surface-sand);
+    box-shadow: none;
+    color: var(--color-body-brown);
+  }
+
+  .badge[data-status] {
+    flex-shrink: 0;
+    border-radius: var(--radius-pills);
+    color: var(--color-ink-black);
+  }
+
+  .badge[data-status]::before {
+    content: '';
+    flex: none;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-pills);
+    background: var(--dot-color, var(--color-muted-gray));
+  }
+
+  .badge[data-status='Released'] {
+    --dot-color: var(--color-mint);
+    background: color-mix(in srgb, var(--color-mint) 14%, var(--surface-pure-white));
+  }
+
+  .badge[data-status='In Progress'] {
+    --dot-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-honey) 22%, var(--surface-pure-white));
+  }
+</style>
