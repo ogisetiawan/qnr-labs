@@ -1,10 +1,191 @@
 ---
-import About from '@components/About.astro';
+import OnThisPage from '@components/OnThisPage.astro';
+import Process from '@components/Process.astro';
+import Container from '@components/ui/Container.astro';
+import SectionLabel from '@components/ui/SectionLabel.astro';
+import { services } from '../data/services';
 import SitePageLayout from '../layouts/SitePageLayout.astro';
 
-const description = '[TBD]';
+const description =
+  'Compare web development, digital product development, custom software, and technical solutions at QNR Labs with practical examples for each.';
+const serviceLinks = services.map(({ id, title }) => ({ id, label: title }));
 ---
 
 <SitePageLayout title="Services — QNR Labs" description={description}>
-  <About id="services" title="Services" text="[TBD]" />
+  <section class="section" aria-labelledby="services-hero-title">
+    <Container>
+      <header class="section-intro section-intro--center section-intro--spaced">
+        <SectionLabel label="Services" />
+        <h1 id="services-hero-title" class="title-heading">
+          What do you want to<span class="accent"> build?</span>
+        </h1>
+        <p class="title-subheading">
+          You might need a website, a new product, or a better way to handle a task you repeat every day.
+          See which kind of work fits your problem.
+        </p>
+      </header>
+
+      <div id="services" class="guide" aria-label="Service guide">
+        <OnThisPage heading="Explore services" items={serviceLinks} />
+        <div class="service-list">
+          {
+            services.map((service, index) => (
+              <article id={service.id} aria-labelledby={`${service.id}-title`}>
+                <header class="card-head">
+                  <span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}.</span>
+                  <h2 id={`${service.id}-title`}>{service.title}</h2>
+                </header>
+                <p>{service.description}</p>
+                <dl>
+                  <div>
+                    <dt>Example</dt>
+                    <dd>{service.example}</dd>
+                  </div>
+                  <div>
+                    <dt>Start here</dt>
+                    <dd>{service.question}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <Process
+      id="repair-log-example"
+      eyebrow="Example project"
+      title="Is my bike"
+      title2="ready yet?"
+      lede="Imagine a repair shop where customers keep calling for updates. Here’s how QNR would approach the problem."
+      intervalMs={8000}
+      stages={[
+        {
+          mark: '01',
+          title: 'Notice & Capture',
+          description: 'When a mechanic finishes a repair, how does the person at the counter find out?',
+        },
+        {
+          mark: '02',
+          title: 'Think & Validate',
+          description: 'Try a shared list for one shift. Does it help staff spot who still needs a call?',
+        },
+        {
+          mark: '03',
+          title: 'Define',
+          description: 'Keep the first version to three fields: repair number, bike ready, and owner contacted.',
+        },
+        {
+          mark: '04',
+          title: 'Create & Share',
+          description: 'Test the log at the bench and the counter. Can staff find every owner waiting for a call?',
+        },
+      ]}
+    />
 </SitePageLayout>
+<style>
+  .section {
+    padding-block: 64px 80px;
+    scroll-margin-top: 104px;
+  }
+
+  .section-intro {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .guide,
+  .service-list {
+    display: grid;
+    gap: var(--spacing-16);
+  }
+
+  .guide,
+  article {
+    scroll-margin-top: 128px;
+  }
+
+  article {
+    padding: var(--card-padding);
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: var(--shadow-subtle);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    text-wrap: pretty;
+  }
+
+  article:target {
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
+  }
+
+  article .card-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-12);
+    margin-bottom: var(--spacing-16);
+  }
+
+  .number {
+    color: color-mix(in srgb, var(--color-gold) 65%, var(--surface-dark-surface));
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  article h2 {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-size: var(--text-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  dl {
+    display: grid;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-20);
+    padding-top: var(--spacing-20);
+    border-top: 1px solid var(--color-stone-surface);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-caption);
+  }
+
+  dl > div {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  dt {
+    color: var(--color-ink-black);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (min-width: 768px) {
+    dl > div {
+      grid-template-columns: 7rem 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .section {
+      padding-block: 80px 104px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .guide {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: var(--spacing-48);
+    }
+
+    .guide,
+    article {
+      scroll-margin-top: var(--spacing-104);
+    }
+  }
+</style>

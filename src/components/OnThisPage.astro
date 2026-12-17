@@ -1,0 +1,159 @@
+---
+export interface TocItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  items: TocItem[];
+  heading?: string;
+}
+
+const { items, heading = 'On this page' } = Astro.props;
+---
+
+<aside class="toc" aria-label={heading} data-on-this-page>
+  <p class="toc-heading">{heading}</p>
+  <nav>
+    <ul class="toc-list">
+      {
+        items.map((item, index) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class="toc-link"
+              data-toc-link={item.id}
+              aria-current={index === 0 ? 'location' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</aside>
+
+<script>
+  const tocRoots = document.querySelectorAll<HTMLElement>('[data-on-this-page]');
+
+  tocRoots.forEach((toc) => {
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const sectionPairs = links
+      .map((link) => {
+        const id = link.dataset.tocLink;
+        const target = id ? document.getElementById(id) : null;
+        return target ? { id: id!, link, target } : null;
+      })
+      .filter((pair): pair is { id: string; link: HTMLAnchorElement; target: HTMLElement } =>
+        Boolean(pair),
+      );
+
+    if (sectionPairs.length === 0) return;
+
+    const setActive = (activeId: string) => {
+      sectionPairs.forEach(({ id, link }) => {
+        if (id === activeId) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-96px 0px -55% 0px',
+        threshold: 0,
+      },
+    );
+
+    sectionPairs.forEach(({ target }) => observer.observe(target));
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = link.dataset.tocLink;
+        if (id) setActive(id);
+      });
+    });
+  });
+</script>
+
+<style>
+  .toc {
+    padding: var(--spacing-16) var(--spacing-20);
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .toc-heading {
+    margin: 0 0 var(--spacing-12);
+    color: var(--color-muted-gray);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-micro);
+  }
+
+  .toc-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 6px 0 6px 14px;
+    border-left: 2px solid var(--color-stone-surface);
+    color: var(--color-muted-gray);
+    font-size: 14px;
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+    letter-spacing: -0.009em;
+    text-decoration: none;
+    transition:
+      color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toc-link:hover {
+    color: var(--color-ink-black);
+    border-left-color: var(--color-stone-border);
+  }
+
+  .toc-link[aria-current='location'] {
+    border-left-color: var(--color-ember-orange);
+    color: var(--color-ink-black);
+    font-weight: var(--font-weight-medium);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-link {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .toc {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+      padding: var(--spacing-8) 0;
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+</style>
