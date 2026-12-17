@@ -1,16 +1,47 @@
-export interface LabProject {
+export type LabCategory = 'extension' | 'ai-skill' | 'other';
+export type LabStatus = 'Released' | 'In Progress' | 'Experiment';
+
+export interface LabFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface LabHowToStep {
   title: string;
-  category: string;
-  status: string;
+  description: string;
+}
+
+export interface LabProject {
+  slug: string;
+  title: string;
+  category: LabCategory;
+  status: LabStatus;
   summary: string;
   highlights: string[];
   highlight: string;
   install: string;
+  view?: string;
+  github?: string;
+  logo?: string;
+  demoVideo?: string;
+  coverImage?: string;
   date: string;
+  howToUse?: LabHowToStep[];
+  techStack?: string[];
+  faq?: LabFaqItem[];
+  privacyPolicy?: string[];
 }
+
+export const labCategories: { id: 'all' | LabCategory; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'extension', label: 'Extensions' },
+  { id: 'ai-skill', label: 'AI Skills' },
+  { id: 'other', label: 'Other' },
+];
 
 export const labProjects: LabProject[] = [
   {
+    slug: 'account-switcher',
     title: 'Account Switcher',
     category: 'extension',
     status: 'Released',
@@ -19,13 +50,38 @@ export const labProjects: LabProject[] = [
     highlights: [
       'Multiple Account Management',
       'Quick Account Switching',
-      'Saved Account Sessions', 
+      'Saved Account Sessions',
       'Local Data Storage',
       'Privacy-Focused',
-      'No Sign-Up Required'
+      'No Sign-Up Required',
     ],
     highlight: '100+ installs',
-    install: 'https://chromewebstore.google.com/detail/account-switcher/mnabkbkmkplogbcpdkejmnflgbbfgkei',
+    install:
+      'https://chromewebstore.google.com/detail/account-switcher/mnabkbkmkplogbcpdkejmnflgbbfgkei',
+    view: '/labs/account-switcher',
+    github: '[TBD]',
+    logo: '/images/digital-labs/account-switcher-logo.webp',
+    demoVideo: '/videos/account-switcher-demo.mp4',
+    coverImage: '/images/digital-labs/account-switcher-cover.webp',
     date: '2026-12-12',
+    howToUse: [
+      {
+        title: '[TBD] Step 1',
+        description: '[TBD]',
+      },
+    ],
+    techStack: ['[TBD]'],
+    faq: [
+      {
+        question: '[TBD]',
+        answer: '[TBD]',
+      },
+    ],
+    privacyPolicy: [
+      'Local Data Storage',
+      'Privacy-Focused',
+      'No Sign-Up Required',
+      '[TBD] Full privacy policy details',
+    ],
   },
 ];

@@ -1,74 +1,304 @@
 ---
 import Container from './ui/Container.astro';
+import SectionLabel from './ui/SectionLabel.astro';
 import ProjectCard from './ProjectCard.astro';
-
-interface Project {
-  title: string;
-  category: string;
-  status: string;
-  summary: string;
-  highlight: string;
-  install: string;
-  date: string;
-}
+import { labCategories, type LabProject } from '../data/labs';
 
 interface Props {
-  projects: Project[];
+  projects: LabProject[];
   title?: string;
+  titleAccent?: string;
+  lede?: string;
   id?: string;
 }
 
-const { projects, title = 'Digital Labs', id = 'labs' } = Astro.props;
+const {
+  projects,
+  title = 'Digital Labs',
+  titleAccent = ' & experiments.',
+  lede = 'Useful software, extensions, AI skills, and experiments built by QNR Labs.',
+  id = 'labs',
+} = Astro.props;
+
 const titleId = `${id}-title`;
+const panelId = `${id}-panel`;
+
+const categoryCounts = new Map<string, number>();
+categoryCounts.set('all', projects.length);
+for (const project of projects) {
+  categoryCounts.set(project.category, (categoryCounts.get(project.category) ?? 0) + 1);
+}
 ---
 
-<section id={id} class="section" aria-labelledby={titleId}>
+<section id={id} class="section" aria-labelledby={titleId} data-labs-catalog>
   <Container>
-    <h2 id={titleId}>{title}</h2>
-    <ul class="work-list">
-      {
-        projects.map((project) => (
-          <li>
-            <ProjectCard {...project} />
-          </li>
-        ))
-      }
-    </ul>
+    <header class="section-intro section-intro--center section-intro--spaced">
+      <SectionLabel label="Digital Labs" />
+      <h1 id={titleId} class="title-heading">
+        {title}<span class="accent">{titleAccent}</span>
+      </h1>
+      <p class="title-subheading">{lede}</p>
+    </header>
+
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist" aria-label="Filter labs by category">
+        {
+          labCategories.map((cat, index) => {
+            const count = categoryCounts.get(cat.id) ?? 0;
+            const isSelected = index === 0;
+            return (
+              <button
+                type="button"
+                role="tab"
+                id={`${id}-tab-${cat.id}`}
+                class="tab"
+                aria-selected={isSelected ? 'true' : 'false'}
+                aria-controls={panelId}
+                tabindex={isSelected ? 0 : -1}
+                data-category-tab={cat.id}
+              >
+                <span>{cat.label}</span>
+                <span class="tab-count">{count}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <div
+      id={panelId}
+      role="tabpanel"
+      aria-labelledby={`${id}-tab-all`}
+      class="panel"
+      data-labs-panel
+    >
+      <ul class="work-grid" data-labs-grid>
+        {
+          projects.map((project) => (
+            <li class="work-item" data-category={project.category}>
+              <ProjectCard {...project} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="empty-state" data-labs-empty hidden>
+        <p class="empty-title">No published items in this category yet.</p>
+        <p class="empty-body">
+          New tools, AI skills, and experiments will appear here once they are ready to share.
+        </p>
+        <button type="button" class="empty-reset" data-labs-reset>
+          Show all projects
+        </button>
+      </div>
+    </div>
   </Container>
 </section>
 
+<script>
+  const roots = document.querySelectorAll<HTMLElement>('[data-labs-catalog]');
+
+  roots.forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category-tab]'));
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('.work-item[data-category]'));
+    const grid = root.querySelector<HTMLElement>('[data-labs-grid]');
+    const panel = root.querySelector<HTMLElement>('[data-labs-panel]');
+    const emptyState = root.querySelector<HTMLElement>('[data-labs-empty]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-labs-reset]');
+
+    const activateCategory = (categoryId: string) => {
+      let visibleCount = 0;
+
+      tabs.forEach((tab) => {
+        const active = tab.dataset.categoryTab === categoryId;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && panel) {
+          panel.setAttribute('aria-labelledby', tab.id);
+        }
+      });
+
+      items.forEach((item) => {
+        const matches = categoryId === 'all' || item.dataset.category === categoryId;
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      if (grid) {
+        grid.hidden = visibleCount === 0;
+      }
+      if (emptyState) {
+        emptyState.hidden = visibleCount > 0;
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const cat = tab.dataset.categoryTab;
+        if (cat) activateCategory(cat);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+
+        if (nextIndex !== -1) {
+          event.preventDefault();
+          const target = tabs[nextIndex];
+          target.focus();
+          const cat = target.dataset.categoryTab;
+          if (cat) activateCategory(cat);
+        }
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activateCategory('all');
+      tabs[0]?.focus();
+    });
+  });
+</script>
+
 <style>
   .section {
-    padding-block: 80px;
+    padding-block: 64px 80px;
     scroll-margin-top: 104px;
   }
 
-  h2 {
-    margin: 0 0 36px;
-    color: var(--color-ink-black);
-    text-align: center;
-    font-size: var(--text-heading-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-heading-lg);
-    letter-spacing: var(--tracking-heading-lg);
+  .section-intro {
+    max-width: 34rem;
+    margin-inline: auto;
   }
 
-  .work-list {
+  .tabs-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spacing-32);
+  }
+
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-pills);
+    background: transparent;
+    color: var(--color-body-brown);
+    font-family: var(--font-inter);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+    letter-spacing: -0.009em;
+    cursor: pointer;
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .tab:hover {
+    color: var(--color-ink-black);
+    background: color-mix(in srgb, var(--color-stone-surface) 70%, transparent);
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--surface-dark-surface);
+    color: var(--color-cream-canvas);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tab-count {
+    font-size: var(--text-micro);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.72;
+  }
+
+  .work-grid {
     display: grid;
-    justify-items: center;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--spacing-16);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .work-list li {
-    width: 100%;
-    max-width: 640px;
+  .work-item[hidden] {
+    display: none;
+  }
+
+  .empty-state {
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: var(--card-padding);
+    text-align: center;
+    background: var(--surface-pure-white);
+    border-radius: var(--radius-cards);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-title {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-size: var(--text-subheading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-subheading);
+    letter-spacing: var(--tracking-subheading);
+  }
+
+  .empty-body {
+    margin: var(--spacing-8) 0 0;
+    color: var(--color-muted-gray);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .empty-reset {
+    margin-top: var(--spacing-20);
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radius-buttons);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+    font-family: var(--font-inter);
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  .empty-reset:hover {
+    background: var(--color-stone-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab {
+      transition: none;
+    }
   }
 
   @media (min-width: 900px) {
     .section {
-      padding-block: 104px;
+      padding-block: 80px 104px;
     }
   }
 </style>

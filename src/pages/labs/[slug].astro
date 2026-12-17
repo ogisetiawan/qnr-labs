@@ -1,0 +1,611 @@
+---
+import SitePageLayout from '../../layouts/SitePageLayout.astro';
+import Container from '@components/ui/Container.astro';
+import Pill from '@components/ui/Pill.astro';
+import SiteIcon from '@components/ui/SiteIcon.astro';
+import OnThisPage from '@components/OnThisPage.astro';
+import { labProjects, type LabCategory, type LabProject } from '../../data/labs';
+
+export function getStaticPaths() {
+  return labProjects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: LabProject;
+}
+
+const { project } = Astro.props;
+
+const isConfirmedUrl = (value?: string) =>
+  typeof value === 'string' && value.trim().length > 0 && !value.trim().startsWith('[TBD');
+
+const categoryLabels: Record<LabCategory, string> = {
+  extension: 'Extensions',
+  'ai-skill': 'AI Skills',
+  other: 'Other',
+};
+
+const formatDate = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.startsWith('[TBD')) return trimmed;
+  const parsed = new Date(`${trimmed}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return trimmed;
+  return parsed.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
+
+const tocItems = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'how-to-use', label: 'How to use' },
+  { id: 'stack-tech', label: 'Stack tech' },
+  { id: 'faq', label: 'FAQ' },
+  { id: 'privacy-policy', label: 'Privacy Policy' },
+];
+
+const installReady = isConfirmedUrl(project.install);
+const githubReady = isConfirmedUrl(project.github);
+
+const howToSteps = project.howToUse?.length
+  ? project.howToUse
+  : [{ title: '[TBD]', description: '[TBD]' }];
+
+const techStack = project.techStack?.length ? project.techStack : ['[TBD]'];
+
+const faqItems = project.faq?.length ? project.faq : [{ question: '[TBD]', answer: '[TBD]' }];
+
+const privacyItems = project.privacyPolicy?.length ? project.privacyPolicy : ['[TBD]'];
+---
+
+<SitePageLayout title={`${project.title} — Digital Labs — QNR Labs`} description={project.summary}>
+  <div class="detail-page">
+    <Container>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/labs">Digital Labs</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.title}</span>
+      </nav>
+
+      <div class="layout">
+        <div class="content">
+          <section id="overview" class="detail-section hero-card" aria-labelledby="overview-title">
+            <div class="hero-top">
+              <div class="hero-identity">
+                {
+                  project.logo ? (
+                    <span class="hero-well" aria-hidden="true">
+                      <img src={project.logo} alt="" width="36" height="36" decoding="async" />
+                    </span>
+                  ) : null
+                }
+                <div>
+                  <div class="hero-badges">
+                    <span class="badge">{categoryLabels[project.category]}</span>
+                    <span
+                      class="badge status-badge"
+                      data-status={project.status.toLowerCase().replace(/\s+/g, '-')}
+                    >
+                      <span class="status-dot" aria-hidden="true"></span>
+                      {project.status}
+                    </span>
+                    {project.highlight ? <span class="badge badge-quiet">{project.highlight}</span> : null}
+                  </div>
+                  <h1 id="overview-title" class="hero-title">{project.title}</h1>
+                </div>
+              </div>
+            </div>
+
+            <p class="hero-summary">{project.summary}</p>
+
+            <div class="hero-meta">
+              <span>Released {formatDate(project.date)}</span>
+            </div>
+
+            <div class="hero-actions">
+              {
+                installReady ? (
+                  <Pill href={project.install} target="_blank" rel="noopener noreferrer">
+                    Install
+                    <SiteIcon name="arrow" size={14} tone="on-dark" />
+                  </Pill>
+                ) : (
+                  <span class="tbd-pill">Install · {project.install || '[TBD]'}</span>
+                )
+              }
+
+              {
+                githubReady ? (
+                  <Pill href={project.github} variant="sand" target="_blank" rel="noopener noreferrer">
+                    <SiteIcon name="github" size={14} />
+                    GitHub
+                  </Pill>
+                ) : (
+                  <span class="tbd-pill">
+                    <SiteIcon name="github" size={14} />
+                    GitHub · {project.github || '[TBD]'}
+                  </span>
+                )
+              }
+            </div>
+
+            {
+              project.demoVideo ? (
+                <div class="media-frame">
+                  <video
+                    class="media-asset"
+                    src={project.demoVideo}
+                    poster={project.coverImage}
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    aria-label={`${project.title} demo`}
+                  />
+                </div>
+              ) : project.coverImage ? (
+                <div class="media-frame">
+                  <img
+                    class="media-asset"
+                    src={project.coverImage}
+                    alt={`${project.title} preview`}
+                    width="960"
+                    height="540"
+                    decoding="async"
+                  />
+                </div>
+              ) : (
+                <div class="media-frame media-placeholder" role="img" aria-label="[TBD] Preview">
+                  <span>[TBD] Preview</span>
+                </div>
+              )
+            }
+
+            {
+              project.highlights.length > 0 ? (
+                <div class="highlights-block">
+                  <h2 class="sub-heading">Highlights</h2>
+                  <ul class="highlights-list">
+                    {project.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null
+            }
+          </section>
+
+          <section id="how-to-use" class="detail-section section-card" aria-labelledby="how-to-use-title">
+            <h2 id="how-to-use-title" class="section-heading">How to use</h2>
+            <ol class="steps-list">
+              {
+                howToSteps.map((step, index) => (
+                  <li class="step-item">
+                    <span class="step-num" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div class="step-body">
+                      <h3 class="step-title">{step.title}</h3>
+                      <p class="step-desc">{step.description}</p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </section>
+
+          <section id="stack-tech" class="detail-section section-card" aria-labelledby="stack-tech-title">
+            <h2 id="stack-tech-title" class="section-heading">Stack tech</h2>
+            <ul class="stack-list">
+              {techStack.map((tech) => <li class="stack-pill">{tech}</li>)}
+            </ul>
+          </section>
+
+          <section id="faq" class="detail-section section-card" aria-labelledby="faq-title">
+            <h2 id="faq-title" class="section-heading">FAQ</h2>
+            <div class="faq-list">
+              {
+                faqItems.map((item) => (
+                  <details class="faq-item">
+                    <summary class="faq-question">{item.question}</summary>
+                    <p class="faq-answer">{item.answer}</p>
+                  </details>
+                ))
+              }
+            </div>
+          </section>
+
+          <section
+            id="privacy-policy"
+            class="detail-section section-card"
+            aria-labelledby="privacy-policy-title"
+          >
+            <h2 id="privacy-policy-title" class="section-heading">Privacy Policy</h2>
+            <ul class="privacy-list">
+              {privacyItems.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        </div>
+
+        <OnThisPage items={tocItems} />
+      </div>
+    </Container>
+  </div>
+</SitePageLayout>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.media-asset');
+  if (video && video.tagName === 'VIDEO' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('autoplay');
+    video.pause();
+  }
+</script>
+
+<style>
+  .detail-page {
+    padding-block: 48px 80px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-24);
+    color: var(--color-muted-gray);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .breadcrumb a {
+    color: var(--color-body-brown);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-ink-black);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: start;
+  }
+
+  .content {
+    display: grid;
+    gap: var(--spacing-24);
+    order: 2;
+  }
+
+  .detail-section {
+    scroll-margin-top: 104px;
+  }
+
+  .hero-card,
+  .section-card {
+    padding: var(--spacing-24);
+    background: var(--surface-pure-white);
+    border-radius: var(--radius-cards);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .hero-card {
+    display: grid;
+    gap: var(--spacing-20);
+  }
+
+  .hero-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+  }
+
+  .hero-well {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-sand);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+  }
+
+  .hero-well img {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-8);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pills);
+    background: var(--surface-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
+    color: var(--color-ink-black);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-micro);
+  }
+
+  .badge-quiet {
+    background: var(--surface-sand);
+    box-shadow: none;
+    color: var(--color-muted-gray);
+  }
+
+  .status-badge {
+    background: var(--surface-sand);
+    box-shadow: none;
+  }
+
+  .status-badge[data-status='released'] {
+    background: color-mix(in srgb, var(--color-grass-green) 14%, var(--surface-pure-white));
+    color: color-mix(in srgb, var(--color-grass-green) 42%, var(--color-ink-black));
+  }
+
+  .status-badge[data-status='in-progress'] {
+    background: color-mix(in srgb, var(--color-honey) 22%, var(--surface-pure-white));
+    color: var(--color-heading-charcoal);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pills);
+    background: var(--color-muted-gray);
+  }
+
+  .status-badge[data-status='released'] .status-dot {
+    background: var(--color-grass-green);
+  }
+
+  .status-badge[data-status='in-progress'] .status-dot {
+    background: var(--color-gold);
+  }
+
+  .hero-title {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-family: var(--font-family);
+    font-size: var(--text-heading-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-heading-lg);
+    letter-spacing: var(--tracking-heading-lg);
+  }
+
+  .hero-summary {
+    margin: 0;
+    color: var(--color-body-brown);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    max-width: 60ch;
+  }
+
+  .hero-meta {
+    color: var(--color-muted-gray);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .tbd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: var(--radius-buttons);
+    background: var(--surface-canvas);
+    color: var(--color-muted-gray);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+  }
+
+  .media-frame {
+    padding: var(--spacing-16);
+    border-radius: var(--radius-cards);
+    background: var(--color-stone-surface);
+    overflow: hidden;
+  }
+
+  .media-asset {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    background: var(--surface-pure-white);
+  }
+
+  .media-placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    color: var(--color-muted-gray);
+    font-size: var(--text-caption);
+  }
+
+  .highlights-block {
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--color-stone-surface);
+  }
+
+  .sub-heading {
+    margin: 0 0 var(--spacing-12);
+    color: var(--color-ink-black);
+    font-size: var(--text-subheading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-subheading);
+  }
+
+  .highlights-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--spacing-8) var(--spacing-16);
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    color: var(--color-body-brown);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .section-heading {
+    margin: 0 0 var(--spacing-16);
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: var(--text-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .steps-list {
+    display: grid;
+    gap: var(--spacing-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step-item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--spacing-12);
+    align-items: start;
+  }
+
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .step-title {
+    margin: 2px 0 4px;
+    color: var(--color-ink-black);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-body);
+  }
+
+  .step-desc {
+    margin: 0;
+    color: var(--color-body-brown);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack-pill {
+    padding: 6px 12px;
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: var(--spacing-12);
+  }
+
+  .faq-item {
+    padding: var(--spacing-16);
+    border-radius: var(--radius-md);
+    background: var(--surface-canvas);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+  }
+
+  .faq-question {
+    color: var(--color-ink-black);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+    cursor: pointer;
+  }
+
+  .faq-answer {
+    margin: var(--spacing-8) 0 0;
+    color: var(--color-body-brown);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .privacy-list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    color: var(--color-body-brown);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  @media (min-width: 480px) {
+    .hero-card,
+    .section-card {
+      padding: var(--card-padding);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .detail-page {
+      padding-block: 64px 104px;
+    }
+
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: var(--spacing-32);
+    }
+
+    .content {
+      order: 1;
+    }
+
+    .layout :global([data-on-this-page]) {
+      order: 2;
+    }
+  }
+</style>
