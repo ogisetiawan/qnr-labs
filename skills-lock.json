@@ -1,11 +1,83 @@
 {
   "skills": {
-    "agent-browser": {
-      "commit": "ed013c7919d514160a27a821e76874c12e7177ad",
-      "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
-      "skillPath": "skills/agent-browser/SKILL.md",
-      "source": "vercel-labs/agent-browser",
+    "astro": {
+      "computedHash": "fb5eb1e1f363ec3d490b598a29ebf1aa6e95bf84cfd9396fe7b55d91d8c53ca5",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/astro",
+      "sourceType": "local"
+    },
+    "changelog-release-note": {
+      "computedHash": "953d2a514fdd890ce5a71e4a1e39b5fb5860a7e8bba3edd75753314d1293fcb1",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/changelog-release-note",
+      "sourceType": "local"
+    },
+    "frontend-design": {
+      "computedHash": "02a0f43c72b76ae6c851a3851d0297d88cbadd5eaa17b288fe601007d8472e3c",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/frontend-design",
+      "sourceType": "local"
+    },
+    "git-workflow-and-versioning": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "a00e8bdb4e12994975be3b36574a079d9ed5dafba96131cc9100526b79b874a5",
+      "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
+      "source": "addyosmani/agent-skills",
       "sourceType": "github"
+    },
+    "speckit-analyze": {
+      "computedHash": "cd88b72b8869a9835c40acf28e04fde7aa037e8347e5e9d4f21233c6c1ee2f95",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-analyze",
+      "sourceType": "local"
+    },
+    "speckit-checklist": {
+      "computedHash": "c403e71e925e13de321303667540ee7308e97e18ea2e035b0d174a94774b77c5",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-checklist",
+      "sourceType": "local"
+    },
+    "speckit-clarify": {
+      "computedHash": "ac5d949220ebee49b8794df4b49ac10f9b3f61b18df0d916055a0b806800c86a",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-clarify",
+      "sourceType": "local"
+    },
+    "speckit-constitution": {
+      "computedHash": "0f4ce7495688d05cdf29a0828a599e6931679ab527e4fe61b20c4405b55ce2e1",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-constitution",
+      "sourceType": "local"
+    },
+    "speckit-converge": {
+      "computedHash": "8d714d0212444fc54681c5305b3a564a79e748cf4bb84496b66e68221f06a0ed",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-converge",
+      "sourceType": "local"
+    },
+    "speckit-implement": {
+      "computedHash": "7428f25cc0f3998041494f4faa7837e5b3cfa41e416ee6cf6f12aa7a6990ad21",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-implement",
+      "sourceType": "local"
+    },
+    "speckit-plan": {
+      "computedHash": "22b9c737ce9a5622140f65954ae91df0919ba6b314a23a4ddae4eecba924ddba",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-plan",
+      "sourceType": "local"
+    },
+    "speckit-specify": {
+      "computedHash": "34a979991fee2ca4a3aa60531ea20543e428145874c84a21ab1f2773caece65b",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-specify",
+      "sourceType": "local"
+    },
+    "speckit-tasks": {
+      "computedHash": "4b3c2ee3513727c988b8a8d2f94186fb42ec0478baa3c6f5e7e3cda54ecada76",
+      "skillPath": "SKILL.md",
+      "source": ".agents/skills/speckit-tasks",
+      "sourceType": "local"
     }
   },
   "version": 2

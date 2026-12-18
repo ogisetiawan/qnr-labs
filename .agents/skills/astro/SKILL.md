@@ -1,140 +1,121 @@
 ---
 name: astro
-description: Skill for building with the Astro web framework. Helps create Astro components and pages, configure SSR adapters, set up content collections, deploy static sites, and manage project structure and CLI commands. Use when the user needs to work with Astro, mentions .astro files, asks about static site generation (SSG), islands architecture, content collections, or deploying an Astro project.
+description: Skill for building static sites with the Astro web framework. Helps create Astro components and pages, set up content collections, optimize images, configure SEO, and keep output static. Use when the user needs to work with Astro, mentions .astro files, asks about static site generation (SSG), islands architecture, content collections, or a static Astro project.
 license: MIT
-metadata: 
-  authors: "Astro Team"
-  version: "0.0.1"
+compatibility: Astro with static output (output 'static'). This repo uses Astro 7, TypeScript strict, pnpm, and .astro components only.
+metadata:
+  author: Ian Callaghan
+  version: '1.0.0'
+  adapted_for: qnr-labs
+source: https://github.com/ianshk/astro-skills
 ---
 
-# Astro Usage Guide
+# Astro Skill
 
-**Always consult [docs.astro.build](https://docs.astro.build) for code examples and latest API.**
+Reference for building this static Astro site (`output: 'static'`). Covers architecture, content collections, SEO, and image optimization.
 
-Astro is the web framework for content-driven websites.
+**Consult [docs.astro.build](https://docs.astro.build) and [llms.txt](https://docs.astro.build/llms.txt) for latest APIs when needed.**
 
----
-
-## Quick Reference
-
-### File Location
-CLI looks for `astro.config.js`, `astro.config.mjs`, `astro.config.cjs`, and `astro.config.ts` in: `./`. Use `--config` for custom path.
-
-### CLI Commands
-
-- `npx astro dev` - Start the development server.
-- `npx astro build` - Build your project and write it to disk.
-- `npx astro check` - Check your project for errors.
-- `npx astro add` - Add an integration.
-- `npx astro sync` - Generate TypeScript types for all Astro modules.
-
-**Re-run after adding/changing plugins.**
-
-### Project Structure
-
-Reference [project structure docs](https://docs.astro.build/en/basics/project-structure).
-
-- `src/*` - Project source code (components, pages, styles, images, etc.)
-- `src/pages` - **Required.** Defines all pages and routes.
-- `src/components` - Components (convention, not required).
-- `src/layouts` - Layout components (convention, not required).
-- `src/styles` - CSS/Sass files (convention, not required).
-- `public/*` - Non-code, unprocessed assets (fonts, icons, etc.); copied as-is to build output.
-- `package.json` - Project manifest.
-- `astro.config.{js,mjs,cjs,ts}` - Astro configuration file. (recommended)
-- `tsconfig.json` - TypeScript configuration file. (recommended)
+This skill applies only where it does not contradict the current request, `specs/specs.md`, `src/styles/global.css`, `specs/design.md`, and `AGENTS.md`.
 
 ---
 
-## Core Config Options
+## References
 
-| Option | Notes |
-|--------|-------|
-| `site` | Your final, deployed URL. Used to generate sitemaps and canonical URLs. |
+Read these files for detailed patterns:
 
-### Example `astro.config.ts`
-
-```ts
-import { defineConfig } from 'astro/config';
-
-export default defineConfig({
-  site: 'https://example.com',
-});
-```
+| Reference | What it covers |
+|---|---|
+| [`content-collections.md`](./references/content-collections.md) | `src/content.config.ts`, `glob` loader, `astro/zod`, `getStaticPaths`, `render()` |
+| [`image-optimizations.md`](./references/image-optimizations.md) | `Image` from `astro:assets`, `alt`, width, height |
+| [`seo-checklist.md`](./references/seo-checklist.md) | `SEOHead`, per-page tags, sitemap, `public/robots.txt` |
 
 ---
 
-## Common Workflows
+## Project commands
 
-### Creating a Basic Page
+Use pnpm. Do not use `npx` for Astro.
 
-Add a file to `src/pages/` — the filename becomes the route:
+| Action | Command |
+|---|---|
+| Development | `pnpm dev` |
+| Build | `pnpm build` |
+| Preview | `pnpm preview` |
+| Typecheck | `pnpm exec astro check` |
 
-```astro
----
-// src/pages/index.astro
-const title = 'Hello, Astro!';
----
-<html>
-  <head><title>{title}</title></head>
-  <body>
-    <h1>{title}</h1>
-  </body>
-</html>
-```
-
-### Creating a Component
-
-```astro
----
-// src/components/Card.astro
-const { title, body } = Astro.props;
----
-<div class="card">
-  <h2>{title}</h2>
-  <p>{body}</p>
-</div>
-```
-
-### Deploying with an Adapter
-
-1. Add the adapter: `npx astro add vercel --yes` (or `node`, `cloudflare`, `netlify`)
-2. Run `npx astro check` to catch type and configuration errors before building.
-3. Run `npx astro build` to produce the deployment artifact.
-4. Verify the build output directory (e.g. `dist/`) exists and is non-empty before proceeding.
-5. Deploy the output per the adapter's documentation.
+Run one of these only when the current message explicitly asks. The owner validates the result. Do not check for a running server, call localhost, take screenshots, or open a browser.
 
 ---
 
-## Adapters
+## Architecture Rules
 
-Deploy to your favorite server, serverless, or edge host with build adapters. Use an adapter to enable on-demand rendering in your Astro project.
+### 1. Astro-first
 
-**Add [Node.js](https://docs.astro.build/en/guides/integrations-guide/node) adapter using astro add:**
-```
-npx astro add node --yes
-```
+- `.astro` files for presentational UI. Ship no client JavaScript unless a requirement needs an island.
+- Do not add React, Vue, Svelte, `@astrojs/react`, `@astrojs/mdx`, or a component library for the MVP.
 
-**Add [Cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare) adapter using astro add:**
-```
-npx astro add cloudflare --yes
-```
+### 2. Static output
 
-**Add [Netlify](https://docs.astro.build/en/guides/integrations-guide/netlify) adapter using astro add:**
-```
-npx astro add netlify --yes
-```
+- Keep `output: 'static'` (the default). All pages are prerendered.
+- Do not switch to `output: 'server'`.
+- Do not install `@astrojs/vercel` until a route must render on demand. A later on-demand route stays in this repo: add that adapter and set `export const prerender = false` on that route only.
 
-**Add [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel) adapter using astro add:**
-```
-npx astro add vercel --yes
-```
+### 3. Islands only when required
 
-[Other Community adapters](https://astro.build/integrations/2/?search=&categories%5B%5D=adapters)
+Add an island only when a requirement needs browser state. Keep the island small. Surrounding markup stays in `.astro`.
 
-## Resources
+### 4. Styling and fonts
 
-- [Docs](https://docs.astro.build)
-- [Config Reference](https://docs.astro.build/en/reference/configuration-reference/)
-- [llms.txt](https://docs.astro.build/llms.txt)
-- [GitHub](https://github.com/withastro/astro)
+- Tailwind CSS v4 through `@tailwindcss/vite`. Do not install `@astrojs/tailwind`.
+- Use CSS variables from `src/styles/global.css`. Do not hard-code alternate brand colors.
+- Do not add Fontsource or another typeface. UI text uses `--font-inter`. The Family font file is **[TBD]**; do not substitute another face.
+
+### 5. Dependencies
+
+Allowed packages beyond the Astro scaffold: `tailwindcss`, `@tailwindcss/vite`, `@astrojs/sitemap`. Do not add a package the spec table does not list unless a new spec requirement cannot be met. Say why first.
+
+---
+
+## Key Patterns
+
+### Layout and head
+
+Use `src/layouts/BaseLayout.astro`. SEO tags come from `src/components/SEOHead.astro`. See [`seo-checklist.md`](./references/seo-checklist.md).
+
+`site` in `astro.config.mjs` is `https://qnr.my.id`.
+
+### Sitemap
+
+`@astrojs/sitemap` is already installed and writes `sitemap-index.xml` during `pnpm build`. Do not run `astro add sitemap`.
+
+### robots.txt
+
+Keep `public/robots.txt`. It must point at `https://qnr.my.id/sitemap-index.xml`. Do not replace it with `src/pages/robots.txt.ts` unless the spec changes.
+
+### Image optimization
+
+Use `<Image />` from `astro:assets` for content images. Every content image has `alt` text and explicit `width` and `height`. See [`image-optimizations.md`](./references/image-optimizations.md).
+
+### Content collections
+
+- Config lives at `src/content.config.ts`, not `src/content/config.ts`. If a checklist still says `src/content/config.ts`, follow section 9 of `specs/specs.md` and report the mismatch.
+- Import `z` from `astro/zod`. Do not add a separate `zod` package.
+- One Markdown file per project in `src/content/work/`.
+- Project pages use `getStaticPaths` and `render()` from `astro:content`.
+- Adding a project is one content file, not a layout edit.
+
+If the repo still stores projects in `src/data/labs.ts` and `src/content.config.ts` is missing, follow `specs/specs.md` for new collection work and report the mismatch. Do not invent a second content system.
+
+See [`content-collections.md`](./references/content-collections.md).
+
+### Honest content
+
+Anything marked **[TBD]** stays a labeled placeholder. Do not guess release dates, URLs, licenses, repositories, personal-problem stories, or feature bullets. Do not invent metrics, testimonials, clients, or a team.
+
+### Config changes
+
+Do not change `astro.config.mjs`, `package.json` `engines`, or `.nvmrc` without a clear request. Do not set `trailingSlash` unless the current request asks.
+
+### Pagination
+
+Do not add paginated listing routes unless the current request and spec ask for them. Do not add infinite scroll or a client-side pager.
