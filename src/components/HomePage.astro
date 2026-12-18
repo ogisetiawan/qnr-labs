@@ -9,6 +9,7 @@ import { labProjects } from '../data/labs';
 
 interface Props {
   canonical?: string;
+  noindex?: boolean;
 }
 
 const heroTitle = 'Built from real problems. Made for everyone';
@@ -16,10 +17,10 @@ const heroLede =
   'Turning real problems into useful digital products. Shared with everyone who can benefit from them.';
 const description = heroLede;
 
-const { canonical } = Astro.props;
+const { canonical, noindex = false } = Astro.props;
 ---
 
-<SitePageLayout title="QNR Labs" description={description} canonical={canonical}>
+<SitePageLayout title="QNR Labs" description={description} canonical={canonical} noindex={noindex}>
   <Hero title={heroTitle} lede={heroLede} />
   <Process />
   <DigitalLabs projects={labProjects} />

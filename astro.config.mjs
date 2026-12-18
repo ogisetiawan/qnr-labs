@@ -5,7 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://qnr.my.id',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname.replace(/\/$/, '') || '/';
+        return pathname !== '/home' && pathname !== '/404';
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

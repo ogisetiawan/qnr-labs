@@ -174,8 +174,8 @@ const projectTitleId = `${id}-project-title`;
 
   .preview {
     position: relative;
-    min-height: 280px;
-    padding: var(--spacing-24);
+    min-height: 220px;
+    padding: var(--spacing-16);
     overflow: hidden;
     background: var(--color-stone-surface);
     border-radius: var(--radius-3xl);
@@ -183,9 +183,9 @@ const projectTitleId = `${id}-project-title`;
 
   .preview-video {
     position: absolute;
-    inset: var(--spacing-24);
-    width: calc(100% - (var(--spacing-24) * 2));
-    height: calc(100% - (var(--spacing-24) * 2));
+    inset: var(--spacing-16);
+    width: calc(100% - (var(--spacing-16) * 2));
+    height: calc(100% - (var(--spacing-16) * 2));
     object-fit: contain;
     border-radius: var(--radius-cards);
     background: var(--surface-pure-white);
@@ -205,7 +205,7 @@ const projectTitleId = `${id}-project-title`;
     gap: 14px;
     align-items: center;
     margin: 0;
-    padding: 16px 18px;
+    padding: 14px 16px;
     background: var(--surface-pure-white);
     border-radius: var(--radius-cards);
     box-shadow: var(--shadow-subtle);
@@ -365,7 +365,24 @@ const projectTitleId = `${id}-project-title`;
     letter-spacing: var(--tracking-caption);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 768px) {
+    .preview {
+      min-height: 260px;
+      padding: var(--spacing-24);
+    }
+
+    .preview-video {
+      inset: var(--spacing-24);
+      width: calc(100% - (var(--spacing-24) * 2));
+      height: calc(100% - (var(--spacing-24) * 2));
+    }
+
+    .rows > li {
+      padding: 16px 18px;
+    }
+  }
+
+  @media (min-width: 1024px) {
     .section {
       padding-block: 104px;
     }
@@ -374,6 +391,10 @@ const projectTitleId = `${id}-project-title`;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 24px;
       align-items: stretch;
+    }
+
+    .preview {
+      min-height: 280px;
     }
   }
 </style>

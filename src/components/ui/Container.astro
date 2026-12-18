@@ -15,4 +15,16 @@ const { class: className, ...rest } = Astro.props;
     width: min(100% - 32px, var(--page-max-width));
     margin-inline: auto;
   }
+
+  @media (min-width: 768px) {
+    .wrap {
+      width: min(100% - 48px, var(--page-max-width));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .wrap {
+      width: min(100% - 64px, var(--page-max-width));
+    }
+  }
 </style>

@@ -73,7 +73,7 @@ const titleId = `${id}-title`;
   }
 
   .list-panel {
-    padding: 8px var(--card-padding);
+    padding: 4px 20px;
     background: var(--surface-pure-white);
     border-radius: var(--radius-cards);
     box-shadow: var(--shadow-subtle);
@@ -122,6 +122,12 @@ const titleId = `${id}-title`;
     letter-spacing: var(--tracking-caption);
   }
 
+  @media (min-width: 768px) {
+    .list-panel {
+      padding: 8px 28px;
+    }
+  }
+
   @media (min-width: 900px) {
     .section {
       padding-block: 104px;
@@ -141,6 +147,10 @@ const titleId = `${id}-title`;
     .section-intro {
       grid-column: 2;
       grid-row: 1;
+    }
+
+    .list-panel {
+      padding: 8px var(--card-padding);
     }
   }
 </style>

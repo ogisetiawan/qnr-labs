@@ -1,7 +1,6 @@
 ---
 import Container from './ui/Container.astro';
 import Pill from './ui/Pill.astro';
-import SiteIcon from './ui/SiteIcon.astro';
 
 interface NavLink {
   href: string;
@@ -32,17 +31,27 @@ const {
     <a class="brand" href="/">
       <img src="/svg/logos/logo.svg" alt="QNR Digital Labs" width="148" height="34" />
     </a>
-    <nav class="nav" aria-label="Primary">
-      {
-        links.map((link) => (
-          <a href={link.href}>{link.label}</a>
-        ))
-      }
-    </nav>
-    <div class="actions">
-      <Pill href={ctaHref}>
-        {ctaLabel}
-      </Pill>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+    >
+      <span class="menu-toggle-label">Menu</span>
+    </button>
+    <div class="cluster" id="primary-nav">
+      <nav class="nav" aria-label="Primary">
+        {
+          links.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))
+        }
+      </nav>
+      <div class="actions">
+        <Pill href={ctaHref}>
+          {ctaLabel}
+        </Pill>
+      </div>
     </div>
   </Container>
 </header>
@@ -58,6 +67,40 @@ const {
     new IntersectionObserver(([entry]) => {
       header.classList.toggle('is-stuck', !entry.isIntersecting);
     }).observe(sentinel);
+  }
+
+  if (header instanceof HTMLElement) {
+    const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle');
+    const cluster = header.querySelector<HTMLElement>('.cluster');
+    const label = header.querySelector<HTMLElement>('.menu-toggle-label');
+    const desktopNav = window.matchMedia('(min-width: 768px)');
+
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('is-open', open);
+      toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+    };
+
+    header.classList.add('is-enhanced');
+
+    toggle?.addEventListener('click', () => {
+      setOpen(!header.classList.contains('is-open'));
+    });
+
+    cluster?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle?.focus();
+      }
+    });
+
+    desktopNav.addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
   }
 </script>
 
@@ -82,7 +125,7 @@ const {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
+    gap: 8px 12px;
     padding: 10px 0;
     border-radius: var(--radius-pills);
     background: transparent;
@@ -98,7 +141,7 @@ const {
   @container site-header scroll-state(stuck: top) {
     .bar {
       transform: translateY(10px);
-      padding-inline: 20px;
+      padding-inline: 16px;
       background: var(--surface-pure-white);
       box-shadow:
         0 0 0 1px rgba(41, 45, 50, 0.08),
@@ -108,7 +151,16 @@ const {
 
   .site-header.is-stuck .bar {
     transform: translateY(10px);
-    padding-inline: 20px;
+    padding-inline: 16px;
+    background: var(--surface-pure-white);
+    box-shadow:
+      0 0 0 1px rgba(41, 45, 50, 0.08),
+      0 8px 24px rgba(41, 45, 50, 0.12);
+  }
+
+  .site-header.is-open .bar {
+    padding: 10px 16px 16px;
+    border-radius: var(--radius-cards);
     background: var(--surface-pure-white);
     box-shadow:
       0 0 0 1px rgba(41, 45, 50, 0.08),
@@ -123,25 +175,67 @@ const {
 
   .brand {
     display: flex;
+    min-width: 0;
   }
 
   .brand img {
     display: block;
-    width: 132px;
+    width: 112px;
     height: auto;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radius-buttons);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+    font-family: var(--font-inter);
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  .site-header.is-enhanced .menu-toggle {
+    display: inline-flex;
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 12px;
+    width: 100%;
+  }
+
+  .site-header.is-enhanced:not(.is-open) .cluster {
+    display: none;
   }
 
   .nav {
     display: flex;
+    flex-direction: column;
     gap: 4px;
+    width: 100%;
   }
 
   .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--color-heading-charcoal);
     text-decoration: none;
     font-size: 16px;
     line-height: 22px;
-    padding: 8px 12px;
+    padding: 10px 12px;
     border-radius: var(--radius-buttons);
   }
 
@@ -150,17 +244,86 @@ const {
   }
 
   .actions {
-    display: none;
+    display: flex;
+    width: 100%;
   }
 
-  @media (min-width: 900px) {
-    .bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+  .actions :global(.pill) {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  @media (min-width: 768px) {
+    .brand img {
+      width: 124px;
+    }
+
+    .site-header.is-enhanced .menu-toggle {
+      display: none;
+    }
+
+    .cluster,
+    .site-header.is-enhanced:not(.is-open) .cluster {
+      display: contents;
+    }
+
+    .nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      width: auto;
+    }
+
+    .nav a {
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 15px;
     }
 
     .actions {
-      display: flex;
+      width: auto;
+    }
+
+    .actions :global(.pill) {
+      width: auto;
+      min-height: 44px;
+    }
+
+    .site-header.is-stuck .bar,
+    .site-header.is-open .bar {
+      padding-inline: 20px;
+    }
+
+    @container site-header scroll-state(stuck: top) {
+      .bar {
+        padding-inline: 20px;
+      }
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px 16px;
+    }
+
+    .brand img {
+      width: 132px;
+    }
+
+    .nav {
+      justify-content: center;
+    }
+
+    .nav a {
+      min-height: 0;
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+
+    .actions {
       justify-content: flex-end;
     }
   }

@@ -7,9 +7,10 @@ interface Props {
   description: string;
   image?: string;
   canonical?: string;
+  noindex?: boolean;
 }
 
-const { title, description, image = '/og.png', canonical } = Astro.props;
+const { title, description, image = '/og.png', canonical, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -25,7 +26,13 @@ const { title, description, image = '/og.png', canonical } = Astro.props;
       crossorigin
     />
     <meta name="generator" content={Astro.generator} />
-    <SEOHead title={title} description={description} image={image} canonical={canonical} />
+    <SEOHead
+      title={title}
+      description={description}
+      image={image}
+      canonical={canonical}
+      noindex={noindex}
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

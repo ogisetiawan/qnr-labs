@@ -55,10 +55,27 @@ const formatChangelogDate = (value: string) => {
 };
 
 const pageTitle = page === 'overview' ? project.title : current.label;
-const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
+const documentTitle =
+  page === 'overview'
+    ? `${project.title} — QNR Labs`
+    : `${pageTitle} — ${project.title} — QNR Labs`;
+
+const documentDescription = (() => {
+  if (page === 'overview') return project.summary;
+  if (page === 'how-to-use') {
+    return project.pageIntro?.howToUse ?? `How to use ${project.title}.`;
+  }
+  if (page === 'faq') {
+    return project.pageIntro?.faq ?? `FAQ for ${project.title}.`;
+  }
+  if (page === 'changelog') {
+    return project.pageIntro?.changelog ?? `Changelog for ${project.title}.`;
+  }
+  return project.privacy?.summary ?? `Privacy Policy for ${project.title}.`;
+})();
 ---
 
-<SitePageLayout title={documentTitle} description={project.summary}>
+<SitePageLayout title={documentTitle} description={documentDescription}>
   <div class="doc">
     <Container>
       <nav class="crumb" aria-label="Breadcrumb">
@@ -899,7 +916,7 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
     letter-spacing: -0.01em;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 768px) {
     .features,
     .use-cases {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -911,6 +928,10 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
 
     .pager-card--next {
       grid-column: 2;
+    }
+
+    .release-card {
+      padding: 20px 22px;
     }
   }
 

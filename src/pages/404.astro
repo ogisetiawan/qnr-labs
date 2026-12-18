@@ -1,0 +1,21 @@
+---
+import Container from '@components/ui/Container.astro';
+import Pill from '@components/ui/Pill.astro';
+import SitePageLayout from '../layouts/SitePageLayout.astro';
+
+const description = 'This page is not on QNR Labs.';
+---
+
+<SitePageLayout title="Page not found — QNR Labs" description={description} noindex>
+  <section class="section" aria-labelledby="not-found-title">
+    <Container>
+      <header class="section-intro">
+        <h1 id="not-found-title" class="title-heading">Page not found</h1>
+        <p class="title-subheading">{description}</p>
+        <div class="section-actions">
+          <Pill href="/">Home</Pill>
+        </div>
+      </header>
+    </Container>
+  </section>
+</SitePageLayout>

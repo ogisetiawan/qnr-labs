@@ -216,7 +216,7 @@ const faq: FaqItem[] = [
 
   .card {
     margin: 0;
-    padding: var(--card-padding);
+    padding: 20px;
     border-radius: var(--radius-cards);
     background: var(--surface-pure-white);
     box-shadow: var(--shadow-subtle);
@@ -435,11 +435,14 @@ const faq: FaqItem[] = [
     }
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
+    .card {
+      padding: 28px;
+    }
+
     .principles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
   }
 
   @media (min-width: 900px) {
@@ -468,6 +471,10 @@ const faq: FaqItem[] = [
   }
 
   @media (min-width: 1024px) {
+    .card {
+      padding: var(--card-padding);
+    }
+
     .principles {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
