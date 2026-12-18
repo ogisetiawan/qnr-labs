@@ -1,0 +1,685 @@
+---
+import SitePageLayout from '../layouts/SitePageLayout.astro';
+import Badge from './ui/Badge.astro';
+import Container from './ui/Container.astro';
+import Pill from './ui/Pill.astro';
+import SiteIcon from './ui/SiteIcon.astro';
+import {
+  labDocHref,
+  labDocPages,
+  type LabDocPageId,
+  type LabProject,
+} from '../data/labs';
+
+interface Props {
+  project: LabProject;
+  page: LabDocPageId;
+}
+
+const { project, page } = Astro.props;
+
+const isConfirmedUrl = (value?: string) =>
+  typeof value === 'string' && value.trim().length > 0 && !value.trim().startsWith('[TBD');
+
+const pageIndex = labDocPages.findIndex((item) => item.id === page);
+const current = labDocPages[pageIndex] ?? labDocPages[0];
+const previous = pageIndex > 0 ? labDocPages[pageIndex - 1] : undefined;
+const next = labDocPages[pageIndex + 1];
+
+const installReady = isConfirmedUrl(project.install);
+const githubReady = isConfirmedUrl(project.github);
+const techStack = project.techStack?.length ? project.techStack : ['[TBD]'];
+const howToSteps = project.howToUse?.length
+  ? project.howToUse
+  : [{ title: '[TBD]', description: '[TBD]' }];
+const faqItems = project.faq?.length ? project.faq : [{ question: '[TBD]', answer: '[TBD]' }];
+const changelogEntries = project.changelog?.length
+  ? project.changelog
+  : [{ version: '[TBD]', date: '[TBD]', notes: ['[TBD]'] }];
+const privacyItems = project.privacyPolicy?.length ? project.privacyPolicy : ['[TBD]'];
+
+const formatChangelogDate = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.startsWith('[TBD')) return trimmed;
+  const parsed = new Date(`${trimmed}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return trimmed;
+  return parsed.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
+
+const pageTitle = page === 'overview' ? project.title : current.label;
+const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
+---
+
+<SitePageLayout title={documentTitle} description={project.summary}>
+  <div class="doc">
+    <Container>
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="/labs">Digital Labs</a>
+        <span aria-hidden="true">/</span>
+        {
+          page === 'overview' ? (
+            <span aria-current="page">{project.title}</span>
+          ) : (
+            <a href={labDocHref(project.slug, '')}>{project.title}</a>
+          )
+        }
+        {
+          page !== 'overview' ? (
+            <>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{current.label}</span>
+            </>
+          ) : null
+        }
+      </nav>
+
+      <div class="frame">
+        <article class="main">
+          {
+            page === 'overview' ? (
+              <>
+                <header class="overview">
+                  <div class="title-row">
+                    {
+                      project.logo ? (
+                        <span class="mark" aria-hidden="true">
+                          <img src={project.logo} alt="" width="22" height="22" decoding="async" />
+                        </span>
+                      ) : null
+                    }
+                    <h1>{project.title}</h1>
+                  </div>
+                  {project.highlight ? <p class="highlight">{project.highlight}</p> : null}
+                  <p class="summary">{project.summary}</p>
+                  <div class="actions">
+                    {installReady ? (
+                      <Pill href={project.install} target="_blank" rel="noopener noreferrer">
+                        Install
+                        <SiteIcon name="arrow" size={14} tone="on-dark" />
+                      </Pill>
+                    ) : (
+                      <span class="tbd-pill">Install · {project.install || '[TBD]'}</span>
+                    )}
+                    {githubReady ? (
+                      <Pill href={project.github} variant="sand" target="_blank" rel="noopener noreferrer">
+                        <SiteIcon name="github" size={14} />
+                        GitHub
+                      </Pill>
+                    ) : (
+                      <span class="tbd-pill">
+                        <SiteIcon name="github" size={14} />
+                        GitHub · {project.github || '[TBD]'}
+                      </span>
+                    )}
+                  </div>
+                </header>
+
+                {
+                  project.highlights.length > 0 ? (
+                    <section class="block" aria-labelledby="features-title">
+                      <h2 id="features-title" class="sub-heading">Features</h2>
+                      <ul class="features">
+                        {project.highlights.map((item) => (
+                          <li>
+                            <span class="feature-dot" aria-hidden="true"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null
+                }
+
+                <section class="block" aria-labelledby="stack-title">
+                  <h2 id="stack-title" class="sub-heading">Stack</h2>
+                  <ul class="stack">
+                    {techStack.map((tech) => (
+                      <li>
+                        <Badge variant="quiet">{tech}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </>
+            ) : null
+          }
+
+          {
+            page === 'how-to-use' ? (
+              <>
+                <h1>How to use</h1>
+                <ol class="steps">
+                  {howToSteps.map((step, index) => (
+                    <li>
+                      <span class="step-num" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <h2>{step.title}</h2>
+                        <p>{step.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : null
+          }
+
+          {
+            page === 'faq' ? (
+              <>
+                <h1>FAQ</h1>
+                <div class="faq">
+                  {faqItems.map((item) => (
+                    <details>
+                      <summary>{item.question}</summary>
+                      <p>{item.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </>
+            ) : null
+          }
+
+          {
+            page === 'changelog' ? (
+              <>
+                <h1>Changelog</h1>
+                <ol class="changelog">
+                  {changelogEntries.map((entry) => (
+                    <li>
+                      <p class="changelog-meta">
+                        <span>{entry.version}</span>
+                        <span>{formatChangelogDate(entry.date)}</span>
+                      </p>
+                      <ul>
+                        {entry.notes.map((note) => (
+                          <li>{note}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : null
+          }
+
+          {
+            page === 'privacy' ? (
+              <>
+                <h1>Privacy Policy</h1>
+                <ul class="privacy">
+                  {privacyItems.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null
+          }
+
+          {
+            previous || next ? (
+              <nav class="pager" aria-label="Project pages">
+                {previous ? (
+                  <a class="pager-card pager-card--prev" href={labDocHref(project.slug, previous.segment)}>
+                    <span class="pager-kicker">
+                      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                        <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      Previous
+                    </span>
+                    <span class="pager-label">{previous.label}</span>
+                  </a>
+                ) : null}
+                {next ? (
+                  <a class="pager-card pager-card--next" href={labDocHref(project.slug, next.segment)}>
+                    <span class="pager-kicker">
+                      Next
+                      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                        <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span class="pager-label">{next.label}</span>
+                  </a>
+                ) : null}
+              </nav>
+            ) : null
+          }
+        </article>
+
+        <aside class="toc" aria-label="On this page">
+          <p class="toc-heading">On this page</p>
+          <nav>
+            <ul class="toc-list">
+              {
+                labDocPages.map((item) => (
+                  <li>
+                    <a
+                      class="toc-link"
+                      href={labDocHref(project.slug, item.segment)}
+                      aria-current={item.id === page ? 'location' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </aside>
+      </div>
+    </Container>
+  </div>
+</SitePageLayout>
+
+<style>
+  .doc {
+    padding-block: 40px 80px;
+  }
+
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: var(--color-muted-gray);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .crumb a {
+    color: var(--color-body-brown);
+    text-decoration: none;
+  }
+
+  .crumb a:hover {
+    color: var(--color-ink-black);
+  }
+
+  .frame {
+    display: grid;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .main {
+    order: 2;
+  }
+
+  .toc {
+    order: 1;
+    padding: var(--spacing-16) var(--spacing-20);
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .toc-heading {
+    margin: 0 0 var(--spacing-12);
+    color: var(--color-muted-gray);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-micro);
+  }
+
+  .toc-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 6px 0 6px 14px;
+    border-left: 2px solid var(--color-stone-surface);
+    color: var(--color-muted-gray);
+    font-size: 14px;
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+    letter-spacing: -0.009em;
+    text-decoration: none;
+    transition:
+      color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toc-link:hover {
+    color: var(--color-ink-black);
+    border-left-color: var(--color-stone-border);
+  }
+
+  .toc-link[aria-current='location'] {
+    border-left-color: var(--color-ember-orange);
+    color: var(--color-ink-black);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: var(--surface-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
+  }
+
+  .mark img {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  .main h1 {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-family: var(--font-family);
+    font-size: var(--text-heading-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-heading-lg);
+    letter-spacing: var(--tracking-heading-lg);
+  }
+
+  .highlight,
+  .summary {
+    margin: 12px 0 0;
+    max-width: 62ch;
+  }
+
+  .highlight {
+    color: var(--color-muted-gray);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .summary {
+    color: var(--color-body-brown);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .tbd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: var(--radius-buttons);
+    background: var(--surface-sand);
+    color: var(--color-muted-gray);
+    box-shadow: inset 0 0 0 1px var(--color-stone-surface);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+  }
+
+  .block {
+    margin-top: 40px;
+  }
+
+  .features,
+  .stack,
+  .privacy,
+  .steps,
+  .faq,
+  .changelog {
+    margin: 16px 0 0;
+    padding: 0;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px 24px;
+    list-style: none;
+    color: var(--color-ink-black);
+    font-size: 15px;
+    font-weight: var(--font-weight-medium);
+    line-height: 22px;
+  }
+
+  .features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .feature-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: var(--radius-pills);
+    background: var(--color-ember-orange);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .steps {
+    display: grid;
+    gap: 18px;
+    list-style: none;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .steps h2,
+  .steps p,
+  .faq p,
+  .privacy {
+    margin: 0;
+    color: var(--color-body-brown);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .steps h2 {
+    margin-bottom: 4px;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: 16px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 22px;
+  }
+
+  .faq {
+    display: grid;
+    gap: 10px;
+  }
+
+  .faq details {
+    padding: 14px 16px;
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .faq summary {
+    color: var(--color-ink-black);
+    font-size: 15px;
+    font-weight: var(--font-weight-medium);
+    line-height: 22px;
+    cursor: pointer;
+  }
+
+  .faq p {
+    margin-top: 8px;
+  }
+
+  .privacy {
+    display: grid;
+    gap: 8px;
+    padding-inline-start: 1.15rem;
+  }
+
+  .changelog {
+    display: grid;
+    gap: 20px;
+    list-style: none;
+  }
+
+  .changelog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+    margin: 0 0 8px;
+    color: var(--color-ink-black);
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 22px;
+  }
+
+  .changelog-meta span:last-child {
+    color: var(--color-muted-gray);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .changelog ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    color: var(--color-body-brown);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 48px;
+  }
+
+  .pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pager-card:hover {
+    background: var(--surface-canvas);
+  }
+
+  .pager-card--next {
+    text-align: right;
+  }
+
+  .pager-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-muted-gray);
+    font-size: 13px;
+    font-weight: var(--font-weight-regular);
+    line-height: 18px;
+  }
+
+  .pager-card--next .pager-kicker {
+    justify-content: flex-end;
+  }
+
+  .pager-kicker svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .pager-label {
+    color: var(--color-ink-black);
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 22px;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 720px) {
+    .features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .pager-card--next {
+      grid-column: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-link {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .doc {
+      padding-block: 56px 104px;
+    }
+
+    .frame {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 48px;
+    }
+
+    .main {
+      order: 1;
+    }
+
+    .toc {
+      order: 2;
+      position: sticky;
+      top: 104px;
+      align-self: start;
+      padding: var(--spacing-8) 0;
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+</style>

@@ -175,30 +175,31 @@ for (const project of projects) {
   }
 
   .tabs-wrap {
-    margin-bottom: var(--spacing-28);
+    margin-bottom: var(--spacing-20);
     border-bottom: 1px solid var(--color-stone-border);
   }
 
   .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 22px;
+    justify-content: center;
+    gap: 2px 14px;
   }
 
   .tab {
     display: inline-flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 4px;
     margin: 0;
-    padding: 10px 0 14px;
+    padding: 4px 0 8px;
     border: 0;
     background: transparent;
     color: var(--color-muted-gray);
     font-family: var(--font-inter);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: var(--font-weight-medium);
-    line-height: 22px;
-    letter-spacing: -0.01em;
+    line-height: 18px;
+    letter-spacing: -0.006em;
     cursor: pointer;
   }
 
@@ -212,19 +213,24 @@ for (const project of projects) {
   }
 
   .tab-count {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: var(--font-weight-regular);
     font-variant-numeric: tabular-nums;
     opacity: 0.7;
   }
 
   .work-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 16px;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .work-item {
+    width: min(100%, 320px);
   }
 
   .work-item[hidden] {
@@ -281,8 +287,9 @@ for (const project of projects) {
   }
 
   @media (min-width: 768px) {
-    .work-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .work-item {
+      width: calc((100% - 32px) / 3);
+      max-width: 320px;
     }
   }
 

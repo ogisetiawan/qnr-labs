@@ -1,0 +1,16 @@
+---
+import LabDoc from '@components/LabDoc.astro';
+import { labDocPaths, type LabProject } from '../../../data/labs';
+
+export function getStaticPaths() {
+  return labDocPaths();
+}
+
+interface Props {
+  project: LabProject;
+}
+
+const { project } = Astro.props;
+---
+
+<LabDoc project={project} page="faq" />

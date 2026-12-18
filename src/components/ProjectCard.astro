@@ -1,107 +1,67 @@
 ---
-import Badge from './ui/Badge.astro';
-import SiteIcon from './ui/SiteIcon.astro';
-import type { LabCategory, LabProject } from '../data/labs';
+import type { LabProject } from '../data/labs';
 
 type Props = LabProject;
 
-const { title, category, status, summary, highlight, install, view, coverImage, logo, date } =
-  Astro.props;
+const { title, status, summary, view, coverImage, logo } = Astro.props;
 
 const isConfirmedUrl = (value?: string) =>
   typeof value === 'string' && value.trim().length > 0 && !value.trim().startsWith('[TBD');
 
-const categoryLabels: Record<LabCategory, string> = {
-  extension: 'Extensions',
-  'ai-skill': 'AI Skills',
-  other: 'Other',
-};
-
-const formatYear = (value: string) => {
-  const trimmed = value.trim();
-  if (trimmed.startsWith('[TBD')) return trimmed;
-  const parsed = new Date(`${trimmed}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return trimmed;
-  return String(parsed.getFullYear());
-};
-
 const viewReady = isConfirmedUrl(view);
-const installReady = isConfirmedUrl(install);
 const viewIsExternal = viewReady && /^https?:\/\//i.test(view!.trim());
-const year = formatYear(date);
 ---
 
 <article class="card">
   {
     viewReady ? (
       <a
-        class="media"
+        class="shot"
         href={view}
         aria-label={`View ${title}`}
         target={viewIsExternal ? '_blank' : undefined}
         rel={viewIsExternal ? 'noopener noreferrer' : undefined}
       >
         {coverImage ? (
-          <img src={coverImage} alt="" width="640" height="400" loading="lazy" decoding="async" />
+          <img src={coverImage} alt="" width="480" height="300" loading="lazy" decoding="async" />
         ) : (
-          <span class="media-fallback">
-            {logo ? <img src={logo} alt="" width="48" height="48" /> : <span>[TBD] Preview</span>}
-          </span>
+          <span class="shot-fallback">[TBD] Preview</span>
         )}
-        <span class="view-pill">
-          View
-          <SiteIcon name="arrow" size={14} />
-        </span>
       </a>
     ) : (
-      <div class="media" role="img" aria-label="[TBD] Preview">
+      <div class="shot" role="img" aria-label="[TBD] Preview">
         {coverImage ? (
-          <img src={coverImage} alt="" width="640" height="400" loading="lazy" decoding="async" />
+          <img src={coverImage} alt="" width="480" height="300" loading="lazy" decoding="async" />
         ) : (
-          <span class="media-fallback">
-            {logo ? <img src={logo} alt="" width="48" height="48" /> : <span>[TBD] Preview</span>}
-          </span>
+          <span class="shot-fallback">[TBD] Preview</span>
         )}
-        <span class="view-pill view-pill--static">View · {view || '[TBD]'}</span>
       </div>
     )
   }
 
-  <div class="meta-row">
-    <p class="category">{categoryLabels[category]}</p>
-    <p class="year">{year}</p>
-  </div>
-
-  <h2>
-    {
-      viewReady ? (
-        <a
-          href={view}
-          target={viewIsExternal ? '_blank' : undefined}
-          rel={viewIsExternal ? 'noopener noreferrer' : undefined}
-        >
-          {title}
-        </a>
-      ) : (
-        title
-      )
-    }
-  </h2>
-
-  <p class="summary">{summary}</p>
-
-  <div class="badges">
-    <Badge status={status} />
-    {highlight ? <Badge variant="quiet">{highlight}</Badge> : null}
-    {
-      installReady ? (
-        <a class="install" href={install} target="_blank" rel="noopener noreferrer">
-          Install
-        </a>
-      ) : (
-        <span class="install install--pending">Install · {install || '[TBD]'}</span>
-      )
-    }
+  <div class="identity">
+    <span class="mark" aria-hidden="true">
+      {logo ? <img src={logo} alt="" width="22" height="22" loading="lazy" decoding="async" /> : null}
+    </span>
+    <div class="copy">
+      <h2>
+        {
+          viewReady ? (
+            <a
+              href={view}
+              target={viewIsExternal ? '_blank' : undefined}
+              rel={viewIsExternal ? 'noopener noreferrer' : undefined}
+            >
+              {title}
+            </a>
+          ) : (
+            title
+          )
+        }
+        <!-- <span class="status">{status}</span> -->
+      </h2>
+      <p class="summary">{summary}</p>
+    </div>
   </div>
 </article>
 
@@ -109,21 +69,23 @@ const year = formatYear(date);
   .card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
     min-width: 0;
   }
 
-  .media {
+  .shot {
     position: relative;
-    display: block;
+    display: grid;
+    place-items: center;
     aspect-ratio: 16 / 10;
+    padding: 12px;
     overflow: hidden;
     border-radius: var(--radius-2xl);
     background: var(--color-stone-surface);
     text-decoration: none;
   }
 
-  .media::after {
+  .shot::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -133,94 +95,69 @@ const year = formatYear(date);
     transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .media:hover::after,
-  .media:focus-visible::after {
+  .shot:hover::after,
+  .shot:focus-visible::after {
     opacity: 0.28;
   }
 
-  .media img {
+  .shot img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    border-radius: var(--radius-lg);
   }
 
-  .media-fallback {
+  .shot-fallback {
+    color: var(--color-muted-gray);
+    font-size: var(--text-micro);
+  }
+
+  .identity {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .mark {
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
-    color: var(--color-muted-gray);
-    font-size: var(--text-caption);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-stone-border);
   }
 
-  .media-fallback img {
-    width: 48px;
-    height: 48px;
+  .mark img {
+    display: block;
+    width: 22px;
+    height: 22px;
     object-fit: contain;
   }
 
-  .view-pill {
-    position: absolute;
-    z-index: 1;
-    right: 14px;
-    bottom: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-radius: var(--radius-pills);
-    background: var(--surface-pure-white);
-    color: var(--color-ink-black);
-    box-shadow: var(--shadow-sm);
-    font-size: 13px;
-    font-weight: var(--font-weight-medium);
-    line-height: 18px;
-    letter-spacing: -0.009em;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  .copy {
+    min-width: 0;
+    padding-top: 1px;
   }
 
-  .media:hover .view-pill,
-  .media:focus-visible .view-pill,
-  .view-pill--static {
-    opacity: 1;
-    transform: none;
-  }
-
-  .meta-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--spacing-12);
-    margin-top: 6px;
-  }
-
-  .category,
-  .year,
   h2,
   .summary {
     margin: 0;
   }
 
-  .category,
-  .year {
-    color: var(--color-muted-gray);
-    font-size: 14px;
-    font-weight: var(--font-weight-regular);
-    line-height: 20px;
-  }
-
   h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
     color: var(--color-ink-black);
     font-family: var(--font-inter);
-    font-size: 22px;
+    font-size: 15px;
     font-weight: var(--font-weight-semibold);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    line-height: 20px;
+    letter-spacing: -0.01em;
   }
 
   h2 a {
@@ -233,51 +170,28 @@ const year = formatYear(date);
     text-underline-offset: 3px;
   }
 
-  .summary {
+  .status {
     color: var(--color-muted-gray);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: var(--font-weight-regular);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
+    line-height: 18px;
   }
 
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-8);
-    margin-top: 4px;
-  }
-
-  .install {
-    color: var(--color-ember-orange);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-micro);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .install--pending {
+  .summary {
+    margin-top: 2px;
+    overflow: hidden;
     color: var(--color-muted-gray);
-    text-decoration: none;
-  }
-
-  @media (hover: none) {
-    .view-pill {
-      opacity: 1;
-      transform: none;
-    }
+    font-size: 13px;
+    font-weight: var(--font-weight-regular);
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .view-pill,
-    .media::after {
+    .shot::after {
       transition: none;
-    }
-
-    .view-pill {
-      transform: none;
     }
   }
 </style>

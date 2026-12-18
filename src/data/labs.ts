@@ -11,6 +11,12 @@ export interface LabHowToStep {
   description: string;
 }
 
+export interface LabChangelogEntry {
+  version: string;
+  date: string;
+  notes: string[];
+}
+
 export interface LabProject {
   slug: string;
   title: string;
@@ -29,8 +35,28 @@ export interface LabProject {
   howToUse?: LabHowToStep[];
   techStack?: string[];
   faq?: LabFaqItem[];
+  changelog?: LabChangelogEntry[];
   privacyPolicy?: string[];
 }
+
+export const labDocPages = [
+  { id: 'overview', label: 'Overview', segment: '' },
+  { id: 'how-to-use', label: 'How to use', segment: 'how-to-use' },
+  { id: 'faq', label: 'FAQ', segment: 'faq' },
+  { id: 'changelog', label: 'Changelog', segment: 'changelog' },
+  { id: 'privacy', label: 'Privacy Policy', segment: 'privacy' },
+] as const;
+
+export type LabDocPageId = (typeof labDocPages)[number]['id'];
+
+export const labDocHref = (slug: string, segment: string) =>
+  segment ? `/labs/${slug}/${segment}` : `/labs/${slug}`;
+
+export const labDocPaths = () =>
+  labProjects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
 
 export const labCategories: { id: 'all' | LabCategory; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -75,6 +101,13 @@ export const labProjects: LabProject[] = [
       {
         question: '[TBD]',
         answer: '[TBD]',
+      },
+    ],
+    changelog: [
+      {
+        version: '[TBD]',
+        date: '2026-12-12',
+        notes: ['[TBD]'],
       },
     ],
     privacyPolicy: [
