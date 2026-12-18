@@ -1,29 +1,13 @@
 ---
 import Container from '@components/ui/Container.astro';
 import Pill from '@components/ui/Pill.astro';
+import PrincipleCard from '@components/ui/PrincipleCard.astro';
 import SectionLabel from '@components/ui/SectionLabel.astro';
 import SiteIcon from '@components/ui/SiteIcon.astro';
-import { labProjects } from '../data/labs';
 import SitePageLayout from '../layouts/SitePageLayout.astro';
 
 const description =
   'QNR Labs is an independent, founder-led studio. QNR builds useful software, tools, and digital solutions from real problems and shares them with everyone.';
-
-const released = labProjects.filter((project) => project.status === 'Released');
-const firstRelease = released[0];
-
-const facts = [
-  { term: 'Stage', detail: 'Founder-led and early. QNR is growing alongside the work.' },
-  { term: 'Team', detail: 'No team yet. The founder builds and ships every project.' },
-  { term: 'Company', detail: 'No formal company structure.' },
-  {
-    term: 'Released work',
-    detail: firstRelease
-      ? `${released.length} ${released.length === 1 ? 'project' : 'projects'}, starting with ${firstRelease.title}${firstRelease.highlight ? ` (${firstRelease.highlight})` : ''}.`
-      : 'Nothing released yet.',
-  },
-  { term: 'Client work', detail: 'Shown only when disclosure is permitted.' },
-];
 
 const principles = [
   { title: 'Useful first', text: 'Build things that solve real problems.' },
@@ -32,12 +16,6 @@ const principles = [
   { title: 'Intentional tech', text: 'Use technology on purpose, not because it is new.' },
   { title: 'Honest status', text: 'Be clear about status, ownership, availability, and maturity.' },
   { title: 'Stay light', text: 'Keep products and this website lightweight and easy to maintain.' },
-];
-
-const direction = [
-  { mark: 'Now', text: 'The founder builds and releases products independently.', current: true },
-  { mark: 'Next', text: 'Take on client work and collaborate with friends or external contributors.' },
-  { mark: 'Later', text: 'Grow a team and turn repeatable solutions into standalone products.' },
 ];
 
 interface FaqItem {
@@ -71,7 +49,7 @@ const faq: FaqItem[] = [
     question: 'Can I ask QNR to build something for me?',
     answer:
       'Yes. Describe the problem you want solved. QNR will look at whether a practical digital solution fits it.',
-    link: { href: '#catch-us', label: 'Get in touch' },
+    link: { href: '#reach-out', label: 'Get in touch' },
   },
   {
     question: 'Why is there no client work on the site?',
@@ -94,11 +72,11 @@ const faq: FaqItem[] = [
             people can use. Every release is published for anyone who can benefit from it.
           </p>
           <div class="section-actions">
-            <Pill href="/labs">
-              See Digital Labs
+            <Pill href="#reach-out">
+              Get in Touch
               <SiteIcon name="arrow" size={16} tone="on-dark" />
             </Pill>
-            <Pill href="#catch-us" variant="sand">Ask QNR to build it</Pill>
+            <!-- <Pill href="#reach-out" variant="sand">Ask QNR to build it</Pill> -->
           </div>
         </header>
 
@@ -118,30 +96,34 @@ const faq: FaqItem[] = [
     </Container>
   </section>
 
-  <section class="section" aria-labelledby="about-today-title">
+  <section id="our-story" class="section" aria-labelledby="about-story-title">
     <Container>
-      <div class="split">
+      <div class="split story">
         <header class="section-intro">
-          <SectionLabel label="Where QNR is today" />
-          <h2 id="about-today-title" class="title-heading">
-            Honest about<span class="accent"> the stage.</span>
+          <SectionLabel label="Our Story" />
+          <h2 id="about-story-title" class="title-heading">
+            Why QNR Labs<span class="accent"> exists.</span>
           </h2>
-          <p class="title-subheading">
-            QNR Labs is one person building in public. It does not claim a team, clients, or company size that
-            does not exist yet.
-          </p>
+          <div class="story-copy">
+            <p>
+              QNR Labs was built so a problem the founder runs into can become a tool other people use. The
+              work starts there, then leaves as a released product.
+            </p>
+            <p class="story-pending">
+              <span>[TBD]</span>
+              The personal problem that started QNR Labs.
+            </p>
+          </div>
         </header>
 
-        <dl class="facts card">
-          {
-            facts.map((fact) => (
-              <div>
-                <dt>{fact.term}</dt>
-                <dd>{fact.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
+        <figure class="story-visual">
+          <img
+            src="/svg/animations/notice-capture.svg"
+            alt=""
+            width="320"
+            height="200"
+          />
+        </figure>
       </div>
     </Container>
   </section>
@@ -149,55 +131,26 @@ const faq: FaqItem[] = [
   <section class="section" aria-labelledby="about-principles-title">
     <Container>
       <header class="section-intro section-intro--center section-intro--spaced">
-        <SectionLabel label="Guiding principles" />
+        <SectionLabel label="Principles" />
         <h2 id="about-principles-title" class="title-heading">
-          How QNR<span class="accent"> works.</span>
+          What we<span class="accent"> believe in.</span>
         </h2>
       </header>
 
       <ol class="principles">
         {
           principles.map((principle, index) => (
-            <li class="card">
-              <span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}.</span>
-              <h3>{principle.title}</h3>
-              <p>{principle.text}</p>
-            </li>
+            <PrincipleCard
+              title={principle.title}
+              text={principle.text}
+              mark={String(index + 1).padStart(2, '0')}
+            />
           ))
         }
       </ol>
     </Container>
   </section>
 
-  <section class="section" aria-labelledby="about-direction-title">
-    <Container>
-      <div class="split">
-        <header class="section-intro">
-          <SectionLabel label="Direction" />
-          <h2 id="about-direction-title" class="title-heading">
-            Where QNR<span class="accent"> is heading.</span>
-          </h2>
-          <p class="title-subheading">
-            This is a direction, not a claim. QNR is not a formal company and has no team today.
-          </p>
-        </header>
-
-        <ol class="timeline card">
-          {
-            direction.map((step) => (
-              <li class:list={[step.current && 'current']} aria-current={step.current ? 'step' : undefined}>
-                <span class="node" aria-hidden="true"></span>
-                <div>
-                  <p class="step-mark">{step.mark}</p>
-                  <p class="step-text">{step.text}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </Container>
-  </section>
 
   <section id="faq" class="section" aria-labelledby="about-faq-title">
     <Container>
@@ -306,32 +259,54 @@ const faq: FaqItem[] = [
     letter-spacing: var(--tracking-body);
   }
 
-  .facts {
+  .story {
+    align-items: center;
+  }
+
+  .story-copy {
     display: grid;
-    padding-block: var(--spacing-8);
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-16);
+    max-width: 42ch;
+  }
+
+  .story-copy p {
+    margin: 0;
     font-size: var(--text-body);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
-  }
-
-  .facts > div {
-    display: grid;
-    gap: var(--spacing-4);
-    padding-block: var(--spacing-20);
-  }
-
-  .facts > div + div {
-    border-top: 1px solid var(--color-stone-surface);
-  }
-
-  dt {
-    color: var(--color-ink-black);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  dd {
-    margin: 0;
     text-wrap: pretty;
+  }
+
+  .story-pending {
+    padding: var(--spacing-16);
+    border-radius: var(--radius-cards);
+    background: var(--surface-sand);
+    color: var(--color-ink-black);
+  }
+
+  .story-pending span {
+    display: block;
+    margin-bottom: var(--spacing-4);
+    color: var(--color-gold);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+  }
+
+  .story-visual {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    min-height: 280px;
+    padding: var(--spacing-24);
+    border-radius: var(--radius-3xl);
+    background: var(--color-stone-surface);
+  }
+
+  .story-visual img {
+    width: min(100%, 320px);
+    height: auto;
   }
 
   .principles {
@@ -340,92 +315,6 @@ const faq: FaqItem[] = [
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .number {
-    color: color-mix(in srgb, var(--color-gold) 65%, var(--surface-dark-surface));
-    font-weight: var(--font-weight-semibold);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .principles h3 {
-    margin: var(--spacing-12) 0 0;
-    color: var(--color-ink-black);
-    font-size: var(--text-heading);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-
-  .principles p {
-    margin: var(--spacing-8) 0 0;
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: var(--tracking-body);
-    text-wrap: pretty;
-  }
-
-  .timeline {
-    display: grid;
-    padding-block: var(--spacing-12);
-    list-style: none;
-  }
-
-  .timeline li {
-    position: relative;
-    display: grid;
-    grid-template-columns: 16px 1fr;
-    gap: var(--spacing-16);
-    padding-block: var(--spacing-20);
-  }
-
-  .node {
-    width: 10px;
-    height: 10px;
-    margin: 8px auto 0;
-    border: 2px solid var(--color-stone-border);
-    border-radius: var(--radius-pills);
-    background: var(--surface-pure-white);
-  }
-
-  .timeline li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: 40px;
-    bottom: -28px;
-    left: 7px;
-    width: 2px;
-    background: var(--color-stone-border);
-  }
-
-  .timeline li.current .node {
-    border-color: var(--color-ink-black);
-    background: var(--color-ink-black);
-  }
-
-  .step-mark,
-  .step-text {
-    margin: 0;
-  }
-
-  .step-mark {
-    color: var(--color-muted-gray);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--leading-caption);
-    letter-spacing: var(--tracking-caption);
-  }
-
-  .current .step-mark {
-    color: var(--color-ink-black);
-  }
-
-  .step-text {
-    margin-top: var(--spacing-4);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: var(--tracking-body);
-    text-wrap: pretty;
   }
 
   .faq {
@@ -551,10 +440,6 @@ const faq: FaqItem[] = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .facts > div {
-      grid-template-columns: 9rem 1fr;
-      gap: var(--spacing-16);
-    }
   }
 
   @media (min-width: 900px) {

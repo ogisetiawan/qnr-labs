@@ -1,0 +1,85 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  mark?: string;
+}
+
+const { title, text, mark } = Astro.props;
+---
+
+<li class="card">
+  {mark ? <span class="mark" aria-hidden="true">{mark}</span> : null}
+  <h3>{title}</h3>
+  <p>{text}</p>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    margin: 0;
+    padding: 28px 28px 24px;
+    overflow: hidden;
+    border: 1px solid var(--color-stone-border);
+    border-radius: 16px;
+    background: var(--surface-pure-white);
+    scroll-snap-align: start;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 32px;
+    height: 32px;
+    border-top-right-radius: 16px;
+    background: linear-gradient(
+      to bottom left,
+      var(--color-cream-canvas) 0 46%,
+      var(--color-stone-border) 46% 50%,
+      var(--color-stone-surface) 50% 100%
+    );
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-stone-border);
+    border-radius: 10px;
+    color: var(--color-muted-gray);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+  }
+
+  .mark + h3 {
+    margin-top: var(--spacing-20);
+  }
+
+  p {
+    margin: var(--spacing-8) 0 0;
+    color: var(--color-muted-gray);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-caption);
+    text-wrap: pretty;
+  }
+</style>
