@@ -4,10 +4,13 @@ import Badge from './ui/Badge.astro';
 import Container from './ui/Container.astro';
 import Pill from './ui/Pill.astro';
 import SiteIcon from './ui/SiteIcon.astro';
+import LabPolicyBlock from './LabPolicyBlock.astro';
 import {
   labDocHref,
   labDocPages,
+  type LabChangelogEntry,
   type LabDocPageId,
+  type LabFeature,
   type LabProject,
 } from '../data/labs';
 
@@ -33,10 +36,15 @@ const howToSteps = project.howToUse?.length
   ? project.howToUse
   : [{ title: '[TBD]', description: '[TBD]' }];
 const faqItems = project.faq?.length ? project.faq : [{ question: '[TBD]', answer: '[TBD]' }];
-const changelogEntries = project.changelog?.length
+const changelogEntries: LabChangelogEntry[] = project.changelog?.length
   ? project.changelog
   : [{ version: '[TBD]', date: '[TBD]', notes: ['[TBD]'] }];
 const privacyItems = project.privacyPolicy?.length ? project.privacyPolicy : ['[TBD]'];
+const features: LabFeature[] = project.features?.length
+  ? project.features
+  : project.highlights.map((name) => ({ name }));
+const useCases = project.useCases ?? [];
+const stackNotes = project.stackNotes ?? [];
 
 const formatChangelogDate = (value: string) => {
   const trimmed = value.trim();
@@ -112,17 +120,37 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
                       </span>
                     )}
                   </div>
+                  {project.installNote ? <p class="install-note">{project.installNote}</p> : null}
                 </header>
 
                 {
-                  project.highlights.length > 0 ? (
+                  useCases.length > 0 ? (
+                    <section class="block" aria-labelledby="use-cases-title">
+                      <h2 id="use-cases-title" class="sub-heading">Use cases</h2>
+                      <ul class="use-cases">
+                        {useCases.map((item) => (
+                          <li>
+                            <h3>{item.title}</h3>
+                            <p>{item.description}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null
+                }
+
+                {
+                  features.length > 0 ? (
                     <section class="block" aria-labelledby="features-title">
                       <h2 id="features-title" class="sub-heading">Features</h2>
                       <ul class="features">
-                        {project.highlights.map((item) => (
+                        {features.map((item) => (
                           <li>
                             <span class="feature-dot" aria-hidden="true"></span>
-                            <span>{item}</span>
+                            <span class="feature-copy">
+                              <span>{item.name}</span>
+                              {item.detail ? <span class="feature-detail">{item.detail}</span> : null}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -132,6 +160,7 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
 
                 <section class="block" aria-labelledby="stack-title">
                   <h2 id="stack-title" class="sub-heading">Stack</h2>
+                  {project.stackIntro ? <p class="block-lede">{project.stackIntro}</p> : null}
                   <ul class="stack">
                     {techStack.map((tech) => (
                       <li>
@@ -139,6 +168,15 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
                       </li>
                     ))}
                   </ul>
+                  {
+                    stackNotes.length > 0 ? (
+                      <ul class="stack-notes">
+                        {stackNotes.map((note) => (
+                          <li>{note}</li>
+                        ))}
+                      </ul>
+                    ) : null
+                  }
                 </section>
               </>
             ) : null
@@ -148,6 +186,7 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
             page === 'how-to-use' ? (
               <>
                 <h1>How to use</h1>
+                {project.pageIntro?.howToUse ? <p class="lede">{project.pageIntro.howToUse}</p> : null}
                 <ol class="steps">
                   {howToSteps.map((step, index) => (
                     <li>
@@ -169,6 +208,7 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
             page === 'faq' ? (
               <>
                 <h1>FAQ</h1>
+                {project.pageIntro?.faq ? <p class="lede">{project.pageIntro.faq}</p> : null}
                 <div class="faq">
                   {faqItems.map((item) => (
                     <details>
@@ -185,18 +225,26 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
             page === 'changelog' ? (
               <>
                 <h1>Changelog</h1>
+                {project.pageIntro?.changelog ? <p class="lede">{project.pageIntro.changelog}</p> : null}
                 <ol class="changelog">
-                  {changelogEntries.map((entry) => (
-                    <li>
-                      <p class="changelog-meta">
-                        <span>{entry.version}</span>
-                        <span>{formatChangelogDate(entry.date)}</span>
-                      </p>
-                      <ul>
-                        {entry.notes.map((note) => (
-                          <li>{note}</li>
-                        ))}
-                      </ul>
+                  {changelogEntries.map((entry, index) => (
+                    <li class:list={['release', index === 0 && 'release--latest']}>
+                      <span class="release-marker" aria-hidden="true"></span>
+                      <article class="release-card">
+                        <header class="release-head">
+                          <p class="release-meta">
+                            <span class="release-version">{entry.version}</span>
+                            {entry.label ? <span class="release-label">{entry.label}</span> : null}
+                            <span class="release-date">{formatChangelogDate(entry.date)}</span>
+                          </p>
+                          {entry.title ? <h2 class="release-title">{entry.title}</h2> : null}
+                        </header>
+                        <ul class="release-notes">
+                          {entry.notes.map((note) => (
+                            <li>{note}</li>
+                          ))}
+                        </ul>
+                      </article>
                     </li>
                   ))}
                 </ol>
@@ -208,11 +256,36 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
             page === 'privacy' ? (
               <>
                 <h1>Privacy Policy</h1>
-                <ul class="privacy">
-                  {privacyItems.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
+                {
+                  project.privacy ? (
+                    <>
+                      {project.privacy.updated ? (
+                        <p class="lede">Last updated: {project.privacy.updated}</p>
+                      ) : null}
+                      {project.privacy.summary ? (
+                        <p class="privacy-summary">
+                          <strong>In short</strong>
+                          <span>{project.privacy.summary}</span>
+                        </p>
+                      ) : null}
+                      <div class="policy">
+                        {project.privacy.sections.map((section) => (
+                          <LabPolicyBlock block={section}>
+                            {section.subsections?.map((sub) => (
+                              <LabPolicyBlock block={sub} level={3} />
+                            ))}
+                          </LabPolicyBlock>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <ul class="privacy">
+                      {privacyItems.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )
+                }
               </>
             ) : null
           }
@@ -439,9 +512,12 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
   .stack,
   .privacy,
   .steps,
-  .faq,
-  .changelog {
+  .faq {
     margin: 16px 0 0;
+    padding: 0;
+  }
+
+  .changelog {
     padding: 0;
   }
 
@@ -460,6 +536,107 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
     display: flex;
     align-items: flex-start;
     gap: 10px;
+  }
+
+  .feature-copy {
+    display: grid;
+    gap: 2px;
+  }
+
+  .feature-detail {
+    color: var(--color-muted-gray);
+    font-size: 14px;
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+  }
+
+  .install-note {
+    margin: 12px 0 0;
+    color: var(--color-muted-gray);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .lede,
+  .block-lede {
+    margin: 12px 0 0;
+    max-width: 62ch;
+    color: var(--color-muted-gray);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .block-lede {
+    margin: -4px 0 0;
+  }
+
+  .use-cases {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px 28px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .use-cases li {
+    padding-top: 14px;
+    border-top: 1px solid var(--color-stone-border);
+  }
+
+  .use-cases h3 {
+    margin: 0 0 4px;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 22px;
+  }
+
+  .use-cases p {
+    margin: 0;
+    color: var(--color-body-brown);
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .stack-notes {
+    display: grid;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding-inline-start: 1.15rem;
+    color: var(--color-body-brown);
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .privacy-summary {
+    display: grid;
+    gap: 4px;
+    max-width: 720px;
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    border-radius: var(--radius-cards);
+    background: color-mix(in srgb, var(--color-ember-orange) 6%, var(--surface-pure-white));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ember-orange) 22%, transparent);
+    color: var(--color-ink-black);
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .privacy-summary strong {
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 18px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .policy {
+    display: grid;
+    gap: 40px;
+    max-width: 720px;
+    margin-top: 40px;
   }
 
   .feature-dot {
@@ -553,35 +730,119 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
 
   .changelog {
     display: grid;
-    gap: 20px;
+    margin-top: 28px;
     list-style: none;
   }
 
-  .changelog-meta {
+  .release {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+
+  .release:last-child {
+    padding-bottom: 0;
+  }
+
+  .release:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 29px;
+    bottom: -29px;
+    left: 9px;
+    width: 2px;
+    background: var(--color-stone-surface);
+  }
+
+  .release-marker {
+    position: relative;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    margin: 23px 0 0 4px;
+    border-radius: var(--radius-pills);
+    background: var(--color-stone-border);
+    box-shadow: 0 0 0 4px var(--color-cream-canvas);
+  }
+
+  .release--latest .release-marker {
+    background: var(--color-ember-orange);
+  }
+
+  .release-card {
+    min-width: 0;
+    padding: 18px 20px;
+    border-radius: var(--radius-cards);
+    background: var(--surface-pure-white);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .release--latest .release-card {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ember-orange) 35%, transparent);
+  }
+
+  .release-head {
+    margin-bottom: 12px;
+  }
+
+  .release-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 12px;
-    margin: 0 0 8px;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0 0 4px;
+  }
+
+  .release-version {
     color: var(--color-ink-black);
     font-size: 15px;
     font-weight: var(--font-weight-semibold);
     line-height: 22px;
+    font-variant-numeric: tabular-nums;
   }
 
-  .changelog-meta span:last-child {
+  .release-label {
+    padding: 2px 8px;
+    border-radius: var(--radius-pills);
+    background: color-mix(in srgb, var(--color-ember-orange) 12%, var(--surface-pure-white));
+    color: var(--color-ink-black);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .release-date {
     color: var(--color-muted-gray);
-    font-weight: var(--font-weight-regular);
+    font-size: 13px;
+    line-height: 18px;
   }
 
-  .changelog ul {
+  .release-title {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: 17px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .release-notes {
     display: grid;
     gap: 6px;
     margin: 0;
     padding-inline-start: 1.15rem;
     color: var(--color-body-brown);
     font-size: 15px;
-    line-height: 22px;
+    line-height: 24px;
+  }
+
+  .release-notes li::marker {
+    color: var(--color-stone-border);
   }
 
   .pager {
@@ -639,7 +900,8 @@ const documentTitle = `${pageTitle} — ${project.title} — QNR Labs`;
   }
 
   @media (min-width: 720px) {
-    .features {
+    .features,
+    .use-cases {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

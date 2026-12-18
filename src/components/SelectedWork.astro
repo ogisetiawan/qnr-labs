@@ -22,12 +22,6 @@ const {
 
 const titleId = `${id}-title`;
 const panelId = `${id}-panel`;
-
-const categoryCounts = new Map<string, number>();
-categoryCounts.set('all', projects.length);
-for (const project of projects) {
-  categoryCounts.set(project.category, (categoryCounts.get(project.category) ?? 0) + 1);
-}
 ---
 
 <section id={id} class="section" aria-labelledby={titleId} data-labs-catalog>
@@ -44,7 +38,6 @@ for (const project of projects) {
       <div class="tabs" role="tablist" aria-label="Filter labs by category">
         {
           labCategories.map((cat, index) => {
-            const count = categoryCounts.get(cat.id) ?? 0;
             const isSelected = index === 0;
             return (
               <button
@@ -57,8 +50,7 @@ for (const project of projects) {
                 tabindex={isSelected ? 0 : -1}
                 data-category-tab={cat.id}
               >
-                <span>{cat.label}</span>
-                <span class="tab-count">{count}</span>
+                {cat.label}
               </button>
             );
           })
@@ -175,30 +167,29 @@ for (const project of projects) {
   }
 
   .tabs-wrap {
-    margin-bottom: var(--spacing-20);
-    border-bottom: 1px solid var(--color-stone-border);
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spacing-28);
   }
 
   .tabs {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 2px 14px;
+    gap: 8px;
   }
 
   .tab {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
     margin: 0;
-    padding: 4px 0 8px;
+    padding: 8px 16px;
     border: 0;
-    background: transparent;
+    border-radius: var(--radius-pills);
+    background: var(--surface-sand);
     color: var(--color-muted-gray);
     font-family: var(--font-inter);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: var(--font-weight-medium);
-    line-height: 18px;
+    line-height: 20px;
     letter-spacing: -0.006em;
     cursor: pointer;
   }
@@ -208,15 +199,9 @@ for (const project of projects) {
   }
 
   .tab[aria-selected='true'] {
+    background: var(--color-stone-surface);
     color: var(--color-ink-black);
     font-weight: var(--font-weight-semibold);
-  }
-
-  .tab-count {
-    font-size: 12px;
-    font-weight: var(--font-weight-regular);
-    font-variant-numeric: tabular-nums;
-    opacity: 0.7;
   }
 
   .work-grid {

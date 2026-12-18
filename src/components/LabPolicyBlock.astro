@@ -1,0 +1,98 @@
+---
+import type { LabPolicyBlock } from '../data/labs';
+
+interface Props {
+  block: LabPolicyBlock;
+  level?: 2 | 3;
+}
+
+const { block, level = 2 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+const Tag = level === 2 ? 'section' : 'div';
+---
+
+<Tag class:list={['policy-block', `policy-block--l${level}`]}>
+  <Heading class="policy-title">{block.title}</Heading>
+  {block.paragraphs?.map((text) => <p>{text}</p>)}
+  {
+    block.items?.length ? (
+      <ul>
+        {block.items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    ) : null
+  }
+  {block.after?.map((text) => <p>{text}</p>)}
+  {
+    block.links?.length ? (
+      <ul>
+        {block.links.map((link) => (
+          <li>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : null
+  }
+  <slot />
+</Tag>
+
+<style>
+  .policy-block {
+    display: grid;
+    gap: 12px;
+    color: var(--color-body-brown);
+    font-size: 15px;
+    line-height: 26px;
+  }
+
+  .policy-title {
+    margin: 0;
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+  .policy-block--l2 > .policy-title {
+    margin-bottom: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-stone-border);
+    font-size: var(--text-subheading);
+    line-height: var(--leading-subheading);
+  }
+
+  .policy-block--l3 {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .policy-block--l3 > .policy-title {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    display: grid;
+    gap: 6px;
+    padding-inline-start: 1.15rem;
+  }
+
+  li::marker {
+    color: var(--color-stone-border);
+  }
+
+  a {
+    color: var(--color-link-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
