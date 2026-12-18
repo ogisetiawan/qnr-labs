@@ -1,0 +1,426 @@
+---
+interface Props {
+  side?: 'left' | 'right';
+  class?: string;
+  animate?: boolean;
+}
+
+const { side = 'left', class: className, animate = true } = Astro.props;
+
+const sparkle = 'M0 -14C2 -4 4 -2 14 0C4 2 2 4 0 14C-2 4 -4 2 -14 0C-4 -2 -2 -4 0 -14Z';
+---
+
+<svg
+  class:list={['services-art', `services-art-${side}`, { 'is-animated': animate }, className]}
+  viewBox="0 0 340 440"
+  width="340"
+  height="440"
+  aria-hidden="true"
+  focusable="false"
+>
+  {side === 'left' ? (
+    <>
+      <!-- Design & creation: a friendly canvas, palette and drawing tools. -->
+      <g transform="translate(44 25)">
+        <g class="pop" style="--i: 0">
+          <g class="bob" style="--d: 7.2s">
+            <rect width="122" height="66" rx="20" class="f-white ln" />
+            <circle cx="22" cy="23" r="7" class="f-coral ln" />
+            <circle cx="48" cy="23" r="7" class="f-sun ln" />
+            <circle cx="74" cy="23" r="7" class="f-grass ln" />
+            <circle cx="100" cy="23" r="7" class="f-sky ln" />
+            <path d="M19 45H65" class="ln-bold" />
+            <path d="M19 53H48" class="s-stone" />
+            <path d="M84 48L90 54L102 40" class="s-grass-thin" />
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(202 49)">
+        <g class="pop" style="--i: 1">
+          <path d={sparkle} class="f-sun twinkle" style="--d: 3.8s" />
+        </g>
+      </g>
+
+      <g transform="translate(278 70)">
+        <g class="pop" style="--i: 2">
+          <g class="bob" style="--d: 6.4s">
+            <circle r="31" class="f-honey ln" />
+            <g transform="rotate(35)">
+              <path
+                d="M0 -21L13 4L5 15H-5L-13 4Z"
+                class="f-white ln"
+              />
+              <path d="M0 -21V1" class="ln-detail" />
+              <circle r="3.5" cy="4" class="f-ink" />
+              <rect x="-7" y="15" width="14" height="7" rx="2" class="f-coral ln" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g class="pop" style="--i: 3">
+        <g class="bob" style="--d: 8.4s">
+          <!-- The limbs sit behind the artboard. -->
+          <path d="M106 281C104 300 95 316 84 326" class="s-ink" />
+          <path d="M214 281C216 301 226 313 238 323" class="s-ink" />
+          <ellipse cx="79" cy="331" rx="13" ry="9" class="f-sun ln" />
+          <ellipse cx="243" cy="327" rx="13" ry="9" class="f-sun ln" />
+          <path d="M46 223C31 223 24 214 22 204" class="s-ink" />
+          <circle cx="21" cy="201" r="9" class="f-sun ln" />
+          <path d="M271 215C292 210 301 199 303 187" class="s-ink" />
+          <circle cx="304" cy="183" r="9" class="f-sun ln" />
+
+          <rect x="46" y="124" width="225" height="158" rx="27" class="f-white ln" />
+          <path d="M46 159H271" class="ln-detail" />
+          <circle cx="68" cy="142" r="5" class="f-coral" />
+          <circle cx="84" cy="142" r="5" class="f-sun" />
+          <circle cx="100" cy="142" r="5" class="f-grass" />
+
+          <!-- Artboard / mascot: the playful face lives inside the finished design. -->
+          <rect x="63" y="174" width="116" height="91" rx="15" class="f-sky ln" />
+          <circle cx="121" cy="219" r="30" class="f-sun ln" />
+          <ellipse cx="111" cy="216" rx="3.8" ry="6" class="f-ink" />
+          <ellipse cx="131" cy="216" rx="3.8" ry="6" class="f-ink" />
+          <path d="M112 229Q121 237 130 229" class="ln-bold" />
+          <circle cx="100" cy="228" r="4" class="f-coral cheek" />
+          <circle cx="142" cy="228" r="4" class="f-coral cheek" />
+          <path d="M71 189L75 185M164 244L169 251" class="s-white" />
+
+          <!-- Miniature layout controls with no legible UI copy. -->
+          <rect x="193" y="174" width="61" height="35" rx="9" class="f-mint ln" />
+          <path d="M204 187H242M204 196H227" class="ln-detail" />
+          <rect x="193" y="219" width="25" height="25" rx="6" class="f-coral ln" />
+          <rect x="228" y="219" width="26" height="25" rx="6" class="f-honey ln" />
+          <path d="M193 257H254" class="s-stone" />
+        </g>
+      </g>
+
+      <!-- Cursor shifts gently across the lower edge of the artboard. -->
+      <g transform="translate(272 283)">
+        <g class="pop" style="--i: 4">
+          <g class="cursor-drift">
+            <path d="M0 0V42L11 31L20 47L28 42L19 27H35Z" class="f-blue ln" />
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(55 378)">
+        <g class="pop" style="--i: 5">
+          <g class="bob" style="--d: 6.8s">
+            <circle r="27" class="f-mint ln" />
+            <path d="M-11 -11V11H11V-11Z" class="ln-detail" />
+            <path d="M-15 -15H-7V-7H-15ZM7 -15H15V-7H7ZM-15 7H-7V15H-15ZM7 7H15V15H7Z"
+              class="f-white ln" />
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(157 378)">
+        <g class="pop" style="--i: 6">
+          <path d="M-31 8C-20 -23 -4 -23 0 0S20 23 32 -8" class="s-coral" />
+        </g>
+      </g>
+
+      <g transform="translate(275 388)">
+        <g class="pop" style="--i: 7">
+          <path d={sparkle} class="f-sun twinkle" style="--d: 4.4s" />
+        </g>
+      </g>
+
+      <g class="pop" style="--i: 8">
+        <circle cx="20" cy="112" r="6" class="f-grass" />
+        <circle cx="320" cy="116" r="7" class="f-sky" />
+        <circle cx="24" cy="288" r="6" class="f-coral" />
+        <circle cx="199" cy="423" r="7" class="f-sky" />
+      </g>
+    </>
+  ) : (
+    <>
+      <!-- Build & delivery: terminal, launch mascot and quality signals. -->
+      <g transform="translate(36 27)">
+        <g class="pop" style="--i: 0">
+          <g class="bob" style="--d: 7.4s">
+            <rect width="125" height="74" rx="17" class="f-white ln" />
+            <path d="M0 22H125" class="ln-detail" />
+            <circle cx="17" cy="11" r="4" class="f-coral" />
+            <circle cx="31" cy="11" r="4" class="f-sun" />
+            <circle cx="45" cy="11" r="4" class="f-grass" />
+            <path d="M23 37L34 46L23 55M57 37L46 46L57 55" class="s-ember-thin" />
+            <path d="M72 55H91" class="ln-bold" />
+            <g class="terminal-caret">
+              <path d="M96 38V55" class="s-grass-thin" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(265 65)">
+        <g class="pop" style="--i: 1">
+          <g class="bob" style="--d: 6.2s">
+            <circle r="28" class="f-mint ln" />
+            <g class="check-nod">
+              <path d="M-12 0L-4 8L13 -9" class="s-grass" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(203 36)">
+        <g class="pop" style="--i: 2">
+          <path d={sparkle} class="f-sun twinkle" style="--d: 4.6s" />
+        </g>
+      </g>
+
+      <g transform="translate(304 149)">
+        <g class="pop" style="--i: 3">
+          <path d="M-5 -15L-16 10H-3L-9 29L17 -1H4L10 -15Z" class="f-honey ln" />
+        </g>
+      </g>
+
+      <g class="pop" style="--i: 4">
+        <g class="bob rocket-float" style="--d: 7.8s">
+          <!-- Exhaust stays attached to the rocket, while its own shape pulses. -->
+          <g class="flame">
+            <path d="M145 287C138 306 150 327 170 347C190 327 202 306 195 287Z" class="f-ember ln" />
+            <path d="M158 289C155 305 162 319 170 329C178 319 185 305 182 289Z" class="f-sun ln" />
+          </g>
+
+          <!-- Left and right fins are layered behind the main capsule. -->
+          <path d="M134 218C107 225 91 253 91 286L132 273L147 244Z" class="f-sky ln" />
+          <path d="M206 218C233 225 249 253 249 286L208 273L193 244Z" class="f-sky ln" />
+          <path d="M139 265H201L196 291H144Z" class="f-blue ln" />
+
+          <path
+            d="M170 111C137 137 120 174 121 218C121 244 129 265 142 278H198C211 265 219 244 219 218C220 174 203 137 170 111Z"
+            class="f-grass ln"
+          />
+          <path
+            d="M170 111C149 128 134 149 126 176Q170 190 214 176C206 149 191 128 170 111Z"
+            class="f-honey ln"
+          />
+          <circle cx="170" cy="218" r="33" class="f-white ln" />
+          <circle cx="170" cy="218" r="25" class="f-sky ln" />
+          <ellipse cx="161" cy="215" rx="3.8" ry="6" class="f-ink" />
+          <ellipse cx="179" cy="215" rx="3.8" ry="6" class="f-ink" />
+          <path d="M161 228Q170 236 179 228" class="ln-bold" />
+          <circle cx="151" cy="227" r="4" class="f-coral cheek" />
+          <circle cx="189" cy="227" r="4" class="f-coral cheek" />
+          <path d="M163 260H177" class="ln-bold" />
+        </g>
+      </g>
+
+      <g transform="translate(36 168)">
+        <g class="pop" style="--i: 5">
+          <path d={sparkle} class="f-sun twinkle" style="--d: 3.6s" />
+        </g>
+      </g>
+
+      <!-- Small orbit / acceleration marks: static geometry, soft floating motion. -->
+      <g class="pop" style="--i: 6">
+        <g class="bob" style="--d: 6s">
+          <path d="M63 226V258M53 238V278" class="s-grass" />
+          <path d="M282 239V268M294 253V288" class="s-coral" />
+        </g>
+      </g>
+
+      <g transform="translate(33 338)">
+        <g class="pop" style="--i: 7">
+          <g class="bob" style="--d: 6.8s">
+            <rect width="81" height="64" rx="16" class="f-white ln" />
+            <path d="M15 49H66" class="ln-detail" />
+            <rect x="18" y="36" width="10" height="13" rx="2" class="f-sky ln" />
+            <rect x="36" y="26" width="10" height="23" rx="2" class="f-grass ln" />
+            <rect x="54" y="15" width="10" height="34" rx="2" class="f-ember ln" />
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(274 353)">
+        <g class="pop" style="--i: 8">
+          <g class="bob" style="--d: 7s">
+            <g class="gear-spin">
+              <circle r="27" class="gear-teeth" />
+              <circle r="24" class="f-stone ln" />
+              <circle r="10" class="f-canvas ln" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(195 389)">
+        <g class="pop" style="--i: 9">
+          <path d={sparkle} class="f-sun twinkle" style="--d: 4.2s" />
+        </g>
+      </g>
+
+      <g class="pop" style="--i: 10">
+        <circle cx="18" cy="110" r="6" class="f-coral" />
+        <circle cx="316" cy="97" r="7" class="f-sky" />
+        <circle cx="22" cy="308" r="6" class="f-sun" />
+        <circle cx="130" cy="421" r="7" class="f-grass" />
+        <circle cx="314" cy="411" r="10" class="f-sky" />
+      </g>
+    </>
+  )}
+</svg>
+
+<style>
+  .services-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* Same design tokens as HeroArt. Fallbacks only apply when a token is missing. */
+  .f-sky { fill: var(--color-sky-blue, #a9d5fc); }
+  .f-blue { fill: var(--color-link-blue, #4c8ded); }
+  .f-sun { fill: var(--color-sun-yellow, #f9d45b); }
+  .f-honey { fill: var(--color-honey, #ffbb54); }
+  .f-grass { fill: var(--color-grass-green, #78b966); }
+  .f-mint { fill: var(--color-mint, #b8e5b7); }
+  .f-ember { fill: var(--color-ember-orange, #f6843c); }
+  .f-coral { fill: var(--color-coral-pink, #f39b9f); }
+  .f-stone { fill: var(--color-stone-border, #d7d1c8); }
+  .f-canvas { fill: var(--color-cream-canvas, #fff9ec); }
+  .f-white { fill: var(--surface-pure-white, #ffffff); }
+  .f-ink { fill: var(--color-heading-charcoal, #292721); }
+
+  .ln,
+  .ln-detail,
+  .ln-bold,
+  .s-ink {
+    stroke: var(--color-heading-charcoal, #292721);
+    stroke-linejoin: round;
+  }
+
+  .ln { stroke-width: 2.5; }
+  .ln-detail { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .ln-bold { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .s-ink { fill: none; stroke-width: 8; stroke-linecap: round; }
+
+  .s-grass,
+  .s-grass-thin,
+  .s-coral,
+  .s-ember-thin,
+  .s-stone,
+  .s-white {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .s-grass { stroke: var(--color-grass-green, #78b966); stroke-width: 6; }
+  .s-grass-thin { stroke: var(--color-grass-green, #78b966); stroke-width: 4; }
+  .s-coral { stroke: var(--color-coral-pink, #f39b9f); stroke-width: 6; }
+  .s-ember-thin { stroke: var(--color-ember-orange, #f6843c); stroke-width: 4; }
+  .s-stone { stroke: var(--color-stone-border, #d7d1c8); stroke-width: 4; }
+  .s-white { stroke: var(--surface-pure-white, #ffffff); stroke-width: 4; }
+  .cheek { opacity: 0.55; }
+
+  .gear-teeth {
+    fill: none;
+    stroke: var(--color-stone-border, #d7d1c8);
+    stroke-width: 10;
+    stroke-dasharray: 10.6 10.6;
+  }
+
+  /* Translation and animation live on different nested groups. */
+  .pop,
+  .bob,
+  .twinkle,
+  .cursor-drift,
+  .gear-spin,
+  .terminal-caret,
+  .check-nod,
+  .flame {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .flame { transform-origin: center top; }
+
+  /* When motion is disabled, every illustration remains completely visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-animated .pop {
+      animation: services-pop 700ms var(--ease-out-expo) both;
+      animation-delay: calc(120ms + var(--i, 0) * 60ms);
+    }
+    .is-animated .bob {
+      animation: services-bob var(--d, 6s) var(--motion-ease) infinite alternate;
+      animation-delay: calc(var(--i, 0) * -900ms);
+    }
+    .is-animated .rocket-float {
+      animation-name: services-lift;
+    }
+    .is-animated .twinkle {
+      animation: services-twinkle var(--d, 4s) var(--motion-ease) infinite alternate;
+      animation-delay: calc(var(--i, 0) * -500ms);
+    }
+    .is-animated .cursor-drift {
+      animation: services-cursor 5.8s var(--motion-ease) infinite;
+    }
+    .is-animated .flame {
+      animation: services-flame 1.65s var(--motion-ease) infinite alternate;
+    }
+    .is-animated .gear-spin {
+      animation: services-spin 24s linear infinite;
+    }
+    .is-animated .terminal-caret {
+      animation: services-caret 2.4s ease-in-out infinite;
+    }
+    .is-animated .check-nod {
+      animation: services-check 5.2s var(--motion-ease) infinite;
+    }
+  }
+
+  @keyframes services-pop {
+    from { opacity: 0; transform: translateY(16px) scale(0.86); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes services-bob {
+    from { transform: translateY(-5px) rotate(-1.5deg); }
+    to { transform: translateY(6px) rotate(1.5deg); }
+  }
+
+  @keyframes services-lift {
+    from { transform: translateY(-7px) rotate(-1deg); }
+    to { transform: translateY(7px) rotate(1deg); }
+  }
+
+  @keyframes services-twinkle {
+    from { transform: rotate(-12deg) scale(0.82); }
+    to { transform: rotate(12deg) scale(1.08); }
+  }
+
+  @keyframes services-cursor {
+    0%, 20%, 100% { transform: translate(0, 0); }
+    45%, 65% { transform: translate(-15px, -11px); }
+    53% { transform: translate(-15px, -11px) scale(0.88); }
+  }
+
+  @keyframes services-flame {
+    from { transform: scale(0.94, 0.82); }
+    to { transform: scale(1.025, 1); }
+  }
+
+  @keyframes services-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes services-caret {
+    0%, 45%, 100% { opacity: 1; }
+    55%, 85% { opacity: 0.22; }
+  }
+
+  @keyframes services-check {
+    0%, 20%, 100% { transform: scale(1); }
+    30% { transform: scale(1.14); }
+    45% { transform: scale(1); }
+  }
+</style>

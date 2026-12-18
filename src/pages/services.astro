@@ -1,91 +1,301 @@
 ---
-import OnThisPage from '@components/OnThisPage.astro';
-import Process from '@components/Process.astro';
+import ServicesArt from '@components/ServicesArt.astro';
 import Container from '@components/ui/Container.astro';
+import Pill from '@components/ui/Pill.astro';
+import PrincipleCard from '@components/ui/PrincipleCard.astro';
 import SectionLabel from '@components/ui/SectionLabel.astro';
+import SiteIcon from '@components/ui/SiteIcon.astro';
 import { services } from '../data/services';
 import SitePageLayout from '../layouts/SitePageLayout.astro';
 
 const description =
-  'Compare web development, digital product development, custom software, and technical solutions at QNR Labs with practical examples for each.';
-const serviceLinks = services.map(({ id, title }) => ({ id, label: title }));
+  'Have a problem software could solve? See the kinds of work QNR Labs builds, from websites to custom tools, and what to include when you ask QNR to build it.';
+
+const serviceVisuals: Record<string, string> = {
+  'web-development': '/svg/animations/define.svg',
+  'digital-product-development': '/svg/animations/think-validate.svg',
+  'custom-software': '/svg/animations/notice-capture.svg',
+  'technical-solutions': '/svg/animations/create-share.svg',
+};
+
+const commonBuilds = [
+  { title: 'Landing pages', text: 'One page, one job, and a clear next step.' },
+  { title: 'Automation', text: 'The repeated step you still copy by hand.' },
+  { title: 'AI agents', text: 'A small assistant for one task, not a general chatbot.' },
+  { title: 'Browser extensions', text: 'A tool that lives in the browser, like Account Switcher.', href: '/labs/account-switcher' },
+  { title: 'Integrations', text: 'Two tools passing the same information without a spreadsheet.' },
+  { title: 'Internal tools', text: 'A small app for a workflow your current software misses.' },
+];
+
+const requestChecklist = [
+  {
+    title: 'The problem',
+    text: 'What keeps going wrong, slowing you down, or taking more effort than it should?',
+  },
+  {
+    title: 'Who runs into it',
+    text: 'You, your customers, or the people you work with. How often does it happen?',
+  },
+  {
+    title: 'How you handle it today',
+    text: 'The spreadsheet, app, or manual step you use now, even if it barely works.',
+  },
+  {
+    title: 'One real example',
+    text: 'A screenshot, a sample file, or a short description of the last time it happened.',
+  },
+];
 ---
 
 <SitePageLayout title="Services — QNR Labs" description={description}>
-  <section class="section" aria-labelledby="services-hero-title">
+  <section class="services-hero" aria-labelledby="services-hero-title">
+    <header class="hero-copy section-intro section-intro--center">
+      <SectionLabel label="Services" />
+      <h1 id="services-hero-title" class="title-heading">
+        Got a problem?<span class="accent"> Let's build a solution.</span>
+      </h1>
+      <p class="title-subheading">
+        QNR starts from a real problem and turns it into something useful. If you have one of your own, start here.
+      </p>
+      <div class="section-actions">
+        <Pill href="#our-services">
+          See our services
+          <SiteIcon name="arrow" size={16} tone="on-dark" />
+        </Pill>
+      </div>
+    </header>
+    <ServicesArt side="left" class="art art-left" />
+    <ServicesArt side="right" class="art art-right" />
+  </section>
+
+  <section id="our-services" class="section" aria-labelledby="our-services-title">
     <Container>
-      <header class="section-intro section-intro--center section-intro--spaced">
-        <SectionLabel label="Services" />
-        <h1 id="services-hero-title" class="title-heading">
-          What do you want to<span class="accent"> build?</span>
-        </h1>
-        <p class="title-subheading">
-          You might need a website, a new product, or a better way to handle a task you repeat every day.
-          See which kind of work fits your problem.
-        </p>
+      <header class="section-intro section-intro--spaced">
+        <SectionLabel label="Our Services" />
+        <h2 id="our-services-title" class="title-heading">
+          What QNR <span class="accent">can build.</span>
+        </h2>
+        <p class="title-subheading">Four kinds of work. Choose the one closest to the problem.</p>
       </header>
 
-      <div id="services" class="guide" aria-label="Service guide">
-        <OnThisPage heading="Explore services" items={serviceLinks} />
-        <div class="service-list">
+      <div id="services" class="switcher" data-service-switch>
+        <div class="preview">
+          <div class="frames">
+            {
+              services.map((service, index) => (
+                <figure
+                  class:list={['frame', index === 0 && 'is-active']}
+                  data-service-frame={service.id}
+                  aria-hidden={index === 0 ? 'false' : 'true'}
+                >
+                  <img
+                    src={serviceVisuals[service.id]}
+                    alt=""
+                    width="320"
+                    height="200"
+                    decoding="async"
+                  />
+                </figure>
+              ))
+            }
+          </div>
           {
             services.map((service, index) => (
-              <article id={service.id} aria-labelledby={`${service.id}-title`}>
-                <header class="card-head">
-                  <span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}.</span>
-                  <h2 id={`${service.id}-title`}>{service.title}</h2>
-                </header>
-                <p>{service.description}</p>
-                <dl>
-                  <div>
-                    <dt>Example</dt>
-                    <dd>{service.example}</dd>
-                  </div>
-                  <div>
-                    <dt>Start here</dt>
-                    <dd>{service.question}</dd>
-                  </div>
-                </dl>
-              </article>
+              <div
+                class:list={['preview-copy', index === 0 && 'is-active']}
+                data-service-copy={service.id}
+                aria-hidden={index === 0 ? 'false' : 'true'}
+              >
+                <p class="kicker">{service.title}</p>
+                <p>{service.text}</p>
+              </div>
             ))
           }
         </div>
+
+        <ol class="menu">
+          {
+            services.map((service, index) => (
+              <li id={service.id}>
+                <button
+                  type="button"
+                  data-service-trigger={service.id}
+                  aria-current={index === 0 ? 'true' : undefined}
+                >
+                  <span class="name">
+                    {service.title}
+                    <sup class="idx">{`{${String(index + 1).padStart(2, '0')}}`}</sup>
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
       </div>
     </Container>
   </section>
 
-  <Process
-      id="repair-log-example"
-      eyebrow="Example project"
-      title="Is my bike"
-      title2="ready yet?"
-      lede="Imagine a repair shop where customers keep calling for updates. Here’s how QNR would approach the problem."
-      intervalMs={8000}
-      stages={[
+  <section id="common-builds" class="section" aria-labelledby="common-builds-title">
+    <Container>
+      <div class="built-layout">
+      <header class="section-intro">
+        <SectionLabel label="Built" />
+        <h2 id="common-builds-title" class="title-heading">
+          What comes up <span class="accent">most.</span>
+        </h2>
+        <p class="title-subheading">Short builds for a repeated task.</p>
+      </header>
+      <ul class="common-grid">
         {
-          mark: '01',
-          title: 'Notice & Capture',
-          description: 'When a mechanic finishes a repair, how does the person at the counter find out?',
-        },
+          commonBuilds.map((item) => (
+            <PrincipleCard title={item.title} text={item.text} />
+          ))
+        }
+      </ul>
+      </div>
+    </Container>
+  </section>
+
+  <section id="before-you-reach-out" class="section request" aria-labelledby="before-you-reach-out-title">
+    <Container>
+      <header class="section-intro section-intro--spaced">
+        <SectionLabel label="Process" />
+        <h2 id="before-you-reach-out-title" class="title-heading">
+          Before you<span class="accent"> reach out.</span>
+        </h2>
+        <p class="title-subheading">
+          Four things that explain what you need. No specification required.
+        </p>
+      </header>
+
+      <ol class="reach-track">
         {
-          mark: '02',
-          title: 'Think & Validate',
-          description: 'Try a shared list for one shift. Does it help staff spot who still needs a call?',
-        },
-        {
-          mark: '03',
-          title: 'Define',
-          description: 'Keep the first version to three fields: repair number, bike ready, and owner contacted.',
-        },
-        {
-          mark: '04',
-          title: 'Create & Share',
-          description: 'Test the log at the bench and the counter. Can staff find every owner waiting for a call?',
-        },
-      ]}
-    />
+          requestChecklist.map((item, index) => (
+            <PrincipleCard
+              title={item.title}
+              text={item.text}
+              mark={String(index + 1).padStart(2, '0')}
+            />
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
 </SitePageLayout>
+
+<script>
+  const roots = document.querySelectorAll<HTMLElement>('[data-service-switch]');
+
+  roots.forEach((root) => {
+    const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-service-trigger]'));
+    const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-service-frame]'));
+    const copies = Array.from(root.querySelectorAll<HTMLElement>('[data-service-copy]'));
+    if (triggers.length < 2) return;
+
+    const activate = (id: string, focus = false) => {
+      triggers.forEach((trigger) => {
+        const active = trigger.dataset.serviceTrigger === id;
+        if (active) trigger.setAttribute('aria-current', 'true');
+        else trigger.removeAttribute('aria-current');
+        if (active && focus) trigger.focus();
+      });
+
+      for (const node of [...frames, ...copies]) {
+        const active =
+          node.dataset.serviceFrame === id || node.dataset.serviceCopy === id;
+        node.classList.toggle('is-active', active);
+        node.setAttribute('aria-hidden', active ? 'false' : 'true');
+      }
+    };
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => {
+        const id = trigger.dataset.serviceTrigger;
+        if (id) activate(id);
+      });
+
+      trigger.addEventListener('keydown', (event) => {
+        let next = -1;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % triggers.length;
+        else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index - 1 + triggers.length) % triggers.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = triggers.length - 1;
+        if (next === -1) return;
+        event.preventDefault();
+        const id = triggers[next].dataset.serviceTrigger;
+        if (id) activate(id, true);
+      });
+    });
+
+    const fromHash = () => {
+      const id = window.location.hash.replace('#', '');
+      if (triggers.some((trigger) => trigger.dataset.serviceTrigger === id)) activate(id);
+    };
+
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  });
+</script>
+
 <style>
+  .services-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'copy copy'
+      'left right';
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 40px;
+    padding: 64px 16px 72px;
+    overflow: hidden;
+    scroll-margin-top: 104px;
+  }
+
+  .services-hero .hero-copy {
+    grid-area: copy;
+    min-width: 0;
+  }
+
+  .services-hero :global(.art) {
+    width: 100%;
+    max-width: 210px;
+    min-width: 0;
+  }
+
+  .services-hero :global(.art-left) {
+    grid-area: left;
+    justify-self: end;
+  }
+
+  .services-hero :global(.art-right) {
+    grid-area: right;
+    justify-self: start;
+  }
+
+  @media (min-width: 1024px) {
+    .services-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 600px) minmax(0, 1fr);
+      grid-template-areas: 'left copy right';
+      column-gap: 24px;
+      padding: 72px 0 88px;
+    }
+
+    .services-hero :global(.art) {
+      max-width: 340px;
+    }
+
+    .services-hero :global(.art-left) {
+      justify-self: start;
+      margin-left: -24px;
+    }
+
+    .services-hero :global(.art-right) {
+      justify-self: end;
+      margin-right: -24px;
+    }
+  }
+
   .section {
     padding-block: 64px 80px;
     scroll-margin-top: 104px;
@@ -96,78 +306,165 @@ const serviceLinks = services.map(({ id, title }) => ({ id, label: title }));
     margin-inline: auto;
   }
 
-  .guide,
-  .service-list {
+  #our-services .section-intro,
+  #common-builds .section-intro {
+    margin-inline: 0;
+  }
+
+  .built-layout {
+    display: grid;
+    gap: var(--spacing-32);
+  }
+
+  .common-grid {
     display: grid;
     gap: var(--spacing-16);
-  }
-
-  .guide,
-  article {
-    scroll-margin-top: 128px;
-  }
-
-  article {
-    padding: var(--card-padding);
-    border-radius: var(--radius-cards);
-    background: var(--surface-pure-white);
-    box-shadow: var(--shadow-subtle);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: var(--tracking-body);
-    text-wrap: pretty;
-  }
-
-  article:target {
-    box-shadow: inset 0 0 0 1px var(--color-stone-border);
-  }
-
-  article .card-head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-12);
-    margin-bottom: var(--spacing-16);
-  }
-
-  .number {
-    color: color-mix(in srgb, var(--color-gold) 65%, var(--surface-dark-surface));
-    font-weight: var(--font-weight-semibold);
-    font-variant-numeric: tabular-nums;
-  }
-
-  article h2 {
     margin: 0;
-    color: var(--color-ink-black);
-    font-size: var(--text-heading);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-heading);
+    padding: 0;
+    list-style: none;
   }
 
-  dl {
+  .switcher {
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     display: grid;
-    gap: var(--spacing-16);
-    margin-top: var(--spacing-20);
-    padding-top: var(--spacing-20);
-    border-top: 1px solid var(--color-stone-surface);
+    gap: 40px;
+    align-items: center;
+  }
+
+  .frames {
+    display: grid;
+  }
+
+  .frame {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    padding: var(--spacing-24);
+    border-radius: var(--radius-cards);
+    background: var(--color-stone-surface);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition:
+      opacity 360ms var(--ease-out-expo),
+      transform 360ms var(--ease-out-expo);
+  }
+
+  .frame.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  .frame img {
+    display: block;
+    width: min(100%, 320px);
+    height: auto;
+  }
+
+  .preview-copy {
+    display: none;
+  }
+
+  .preview-copy.is-active {
+    display: block;
+  }
+
+  .kicker {
+    margin: var(--spacing-16) 0 0;
+    color: var(--color-muted-gray);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .preview-copy p:last-child {
+    margin: var(--spacing-12) 0 0;
+    max-width: 36ch;
+    color: var(--color-muted-gray);
     font-size: var(--text-caption);
     line-height: var(--leading-caption);
     letter-spacing: var(--tracking-caption);
+    text-wrap: pretty;
   }
 
-  dl > div {
-    display: grid;
-    gap: var(--spacing-4);
+  .menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  dt {
+  .menu li {
+    border-bottom: 1px solid var(--color-stone-border);
+    scroll-margin-top: 128px;
+  }
+
+  .menu button {
+    width: 100%;
+    padding: 18px 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .name {
+    color: var(--color-muted-gray);
+    font-family: var(--font-family);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-heading-lg);
+  }
+
+  .menu button[aria-current='true'] .name {
     color: var(--color-ink-black);
-    font-weight: var(--font-weight-semibold);
+    font-size: clamp(2.15rem, 4.6vw, 3.25rem);
   }
 
-  @media (min-width: 768px) {
-    dl > div {
-      grid-template-columns: 7rem 1fr;
+  .idx {
+    margin-left: 0.35em;
+    color: color-mix(in srgb, var(--color-ember-orange) 28%, var(--color-stone-border));
+    font-family: var(--font-inter);
+    font-size: 0.38em;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    vertical-align: super;
+  }
+
+  .menu button[aria-current='true'] .idx {
+    color: color-mix(in srgb, var(--color-ember-orange) 65%, var(--surface-dark-surface));
+  }
+
+  .request .section-intro {
+    margin-inline: 0;
+  }
+
+  .reach-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 78%);
+    gap: var(--spacing-16);
+    margin: 0;
+    padding: 0 0 var(--spacing-8);
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .common-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -175,16 +472,37 @@ const serviceLinks = services.map(({ id, title }) => ({ id, label: title }));
     .section {
       padding-block: 80px 104px;
     }
-  }
 
-  @media (min-width: 960px) {
-    .guide {
-      grid-template-columns: 17rem minmax(0, 1fr);
-      gap: var(--spacing-48);
+    .switcher {
+      grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+      gap: 72px;
     }
 
-    .guide,
-    article {
+    .built-layout {
+      grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 0.7fr);
+      gap: 48px 72px;
+      align-items: start;
+    }
+
+    .built-layout .section-intro {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .built-layout .common-grid {
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reach-track {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      overflow: visible;
+    }
+
+    .menu li {
       scroll-margin-top: var(--spacing-104);
     }
   }
